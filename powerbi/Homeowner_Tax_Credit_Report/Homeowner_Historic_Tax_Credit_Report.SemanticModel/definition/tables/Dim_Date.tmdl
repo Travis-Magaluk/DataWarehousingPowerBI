@@ -1,0 +1,265 @@
+table Dim_Date
+	lineageTag: 0c54c309-0b05-47c6-8eb5-2936358eb6e1
+	sourceLineageTag: acbecbdf-be07-472c-bfa6-018abc36a526
+
+	column DateKey
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		lineageTag: 21652439-5460-4846-9221-85426bd455b2
+		sourceLineageTag: 51f2b90b-67ee-4fa4-ad1c-5c4db3b403e1
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = User
+
+	column FullDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4e9ea18c-a164-4e5f-8491-81ce37fa2a27
+		sourceLineageTag: eb5718b9-7f30-411e-aaa6-c8348b040449
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: FullDate
+
+		variation Variation
+			isDefault
+			relationship: 579343ba-afab-4a9b-bb31-dbdda51be3a4
+			defaultHierarchy: LocalDateTable_7b8922ba-eddc-4313-9324-830c12c88dc2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: b3244df4-3620-4ede-809f-ef8fbb2d7c52
+		sourceLineageTag: 70545f32-2585-4727-ae66-0199892ce982
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 11db5d69-319d-456c-886a-49d302738961
+		sourceLineageTag: b360800b-530a-45ad-a2d4-77a4bc105e14
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	column MonthName
+		dataType: string
+		lineageTag: bf821ecc-20d3-46d8-adb8-73b3b8f032c7
+		sourceLineageTag: 8b3f675a-3247-4bc5-9efc-19e3f1f579dc
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: MonthName
+
+		annotation SummarizationSetBy = User
+
+	column MonthShortName
+		dataType: string
+		lineageTag: 3716e1e9-8b3c-4169-8c36-a9800b29673c
+		sourceLineageTag: ef0b6535-9b97-44c7-b991-34d459a6c827
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: MonthShortName
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: bddea092-213b-40f7-8155-effdcb9e96f1
+		sourceLineageTag: 1e9c0327-4ebc-40f0-beee-5f1b93e50389
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 09717020-eefa-4a67-9d4e-7cd36d5e2c48
+		sourceLineageTag: 9b508143-1011-4394-af4e-d77b3f5726f1
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = User
+
+	column DayOfWeek
+		dataType: string
+		lineageTag: 5bb69e90-1bc5-4f37-9a51-bf71db11dc9c
+		sourceLineageTag: 6f60eee8-7d15-4640-b9d1-c9ebf916f0a0
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: DayOfWeek
+
+		annotation SummarizationSetBy = User
+
+	column DayOfWeekNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: b92fae9a-b89d-4201-b979-5519543698df
+		sourceLineageTag: c4b3b7ad-4671-4cbe-b8d5-4819e24d7009
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: DayOfWeekNumber
+
+		annotation SummarizationSetBy = User
+
+	column WeekOfYear
+		dataType: int64
+		formatString: 0
+		lineageTag: e08cfc4a-44fb-43d7-944a-2d07ee182d36
+		sourceLineageTag: a9685246-05a4-44d9-aa3e-ead168511143
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: WeekOfYear
+
+		annotation SummarizationSetBy = User
+
+	column FederalFiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 50efc517-28ce-4b72-8768-8f2c93bb9ce9
+		sourceLineageTag: 1f0fa34d-27ec-47db-a877-baa4edbf3b52
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: FederalFiscalYear
+
+		annotation SummarizationSetBy = User
+
+	column NYSFiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 32661c15-d8b3-4f7e-9f66-577bdd11f10b
+		sourceLineageTag: 04684af2-72ec-48db-8b83-9abac7931ccd
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: NYSFiscalYear
+
+		annotation SummarizationSetBy = User
+
+	column YearMonthKey
+		dataType: int64
+		formatString: 0
+		lineageTag: b24251e6-dfd9-49d3-8180-a3e8c7c05004
+		sourceLineageTag: affff9c8-79f1-40d7-8331-cab8cc139ce3
+		dataCategory: Uncategorized
+		summarizeBy: count
+		sourceColumn: YearMonthKey
+
+		annotation SummarizationSetBy = User
+
+	column MonthYear
+		dataType: string
+		lineageTag: 60293523-8bd0-43d9-8fd1-57e59a1d1b5c
+		sourceLineageTag: 615b9cd5-13c8-42e7-b863-d90553777add
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: MonthYear
+
+		annotation SummarizationSetBy = User
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 8df9eda2-c73b-49f3-b4a0-286730083a37
+		sourceLineageTag: 48f51244-476a-4f7c-8c11-3a7f7e66259f
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: SortOrder
+
+		annotation SummarizationSetBy = User
+
+	column IsCurrentYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 55211bb0-fc6c-4f00-b398-e0bd760bb7e4
+		sourceLineageTag: e528627f-aa15-4985-9919-be445bded411
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsCurrentYear
+
+		annotation SummarizationSetBy = User
+
+	column IsLastYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 589d770a-3730-4c40-ad4e-8f740301be62
+		sourceLineageTag: b76404fa-00c5-4d04-b153-7f5fc831adc5
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsLastYear
+
+		annotation SummarizationSetBy = User
+
+	column IsCurrentMonth
+		dataType: int64
+		formatString: 0
+		lineageTag: fa02cb93-b300-47bf-bd16-688f59a90e4b
+		sourceLineageTag: 19370531-e303-413a-8230-b8dacc89dae2
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsCurrentMonth
+
+		annotation SummarizationSetBy = User
+
+	column IsCurrentQuarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 7061504c-b21e-4db1-85a1-22ae5c652505
+		sourceLineageTag: 2f19be57-5ab5-4353-a8db-ebf4f20aac44
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsCurrentQuarter
+
+		annotation SummarizationSetBy = User
+
+	column IsLastMonth
+		dataType: int64
+		formatString: 0
+		lineageTag: 553f355d-e94f-42c2-85cf-879b9a625c0f
+		sourceLineageTag: 2ae7259b-55b1-4a24-b956-367cc5e5bc43
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsLastMonth
+
+		annotation SummarizationSetBy = User
+
+	column IsLast5Years
+		dataType: int64
+		formatString: 0
+		lineageTag: f58b27c6-1a3d-48ac-92a6-bd3ea36305a7
+		sourceLineageTag: 6c84f144-c62c-4d37-a6a7-3ead8b2fe9aa
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsLast5Years
+
+		annotation SummarizationSetBy = User
+
+	column IsPastDate
+		dataType: int64
+		formatString: 0
+		lineageTag: 21417e28-f67c-4c49-818a-b749de2b6924
+		sourceLineageTag: 79951d4e-8d85-463a-95e2-7bd87de61c74
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsPastDate
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Date = entity
+		mode: directQuery
+		source
+			entityName: Dim_Date
+			expressionSource: 'DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model'
+

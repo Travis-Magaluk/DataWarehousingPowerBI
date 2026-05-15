@@ -1,0 +1,328 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "461c0c6819ab8549e3e8",
+  "position": {
+    "x": 67.704835313973518,
+    "y": 19.955109355697456,
+    "z": 1,
+    "height": 681.32444800167036,
+    "width": 1203.7207036347502,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_CommercialProjectAttributes"
+                    }
+                  },
+                  "Property": "ProjectNum"
+                }
+              },
+              "queryRef": "Dim_CommercialProjectAttributes.ProjectNum",
+              "nativeQueryRef": "ProjectNum"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_CommercialTaxCredit"
+                    }
+                  },
+                  "Property": "PhaseName"
+                }
+              },
+              "queryRef": "Fact_CommercialTaxCredit.PhaseName",
+              "nativeQueryRef": "PhaseName"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_CommercialTaxCredit"
+                    }
+                  },
+                  "Property": "PartDecision"
+                }
+              },
+              "queryRef": "Fact_CommercialTaxCredit.PartDecision",
+              "nativeQueryRef": "PartDecision"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              },
+              "queryRef": "Sum(Dim_Date.Year)",
+              "nativeQueryRef": "Year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_CommercialProjectAttributes"
+                    }
+                  },
+                  "Property": "ProjectName"
+                }
+              },
+              "queryRef": "Dim_CommercialProjectAttributes.ProjectName",
+              "nativeQueryRef": "ProjectName"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_CommercialProjectAttributes"
+                    }
+                  },
+                  "Property": "NPSProjectNumber"
+                }
+              },
+              "queryRef": "Dim_CommercialProjectAttributes.NPSProjectNumber",
+              "nativeQueryRef": "NPSProjectNumber"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Fact_CommercialTaxCredit"
+                        }
+                      },
+                      "Property": "QualifyingRehabExpenses"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Fact_CommercialTaxCredit.QualifyingRehabExpenses)",
+              "nativeQueryRef": "Sum of QualifyingRehabExpenses"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Fact_CommercialTaxCredit"
+                        }
+                      },
+                      "Property": "TotalProjectCosts"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Fact_CommercialTaxCredit.TotalProjectCosts)",
+              "nativeQueryRef": "Sum of TotalProjectCosts"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Housing Low/Mod Created"
+                }
+              },
+              "queryRef": "Measures Table.Housing Low/Mod Created",
+              "nativeQueryRef": "Housing Low/Mod Created"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Housing Low/Mod Rehabed"
+                }
+              },
+              "queryRef": "Measures Table.Housing Low/Mod Rehabed",
+              "nativeQueryRef": "Housing Low/Mod Rehabed"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "13eee4fba9cc856ff300",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_CommercialProjectAttributes"
+              }
+            },
+            "Property": "ProjectNum"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "15f8862fda737d04cfa1",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Fact_CommercialTaxCredit"
+              }
+            },
+            "Property": "PhaseName"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "4c1036a4888992105edd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Fact_CommercialTaxCredit"
+              }
+            },
+            "Property": "PartDecision"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "58542b763e9a913fe9e5",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Date"
+              }
+            },
+            "Property": "Year"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "2180cc3ba3c7b404a58a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_CommercialProjectAttributes"
+              }
+            },
+            "Property": "ProjectName"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "2c1c070e4ee2e735c91f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_CommercialProjectAttributes"
+              }
+            },
+            "Property": "NPSProjectNumber"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0f5c012adc8ce0dcc16b",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fact_CommercialTaxCredit"
+                  }
+                },
+                "Property": "QualifyingRehabExpenses"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "89570861784710d622b7",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fact_CommercialTaxCredit"
+                  }
+                },
+                "Property": "TotalProjectCosts"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "2f12224c16b5338489fc",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Measures Table"
+              }
+            },
+            "Property": "Housing Low/Mod Created"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "619675e52e4572f91d98",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Measures Table"
+              }
+            },
+            "Property": "Housing Low/Mod Rehabed"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

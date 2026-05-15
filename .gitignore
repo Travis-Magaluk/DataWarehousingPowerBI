@@ -1,0 +1,8 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+**/.pbi/unappliedChanges.json
+
+# Claude Code instructions — local only, not pushed to remote
+CLAUDE.md
+.claude/

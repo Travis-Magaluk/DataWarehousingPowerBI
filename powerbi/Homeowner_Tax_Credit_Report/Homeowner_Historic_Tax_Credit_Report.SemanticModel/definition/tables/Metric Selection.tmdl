@@ -1,0 +1,48 @@
+table 'Metric Selection'
+	lineageTag: 0c4e0e93-17a3-4ab5-9c15-bbc11a4eb985
+
+	column 'Metric Selection'
+		lineageTag: 6580766c-7a9c-46af-ab13-27e5855556f3
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Selection Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Selection Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Selection Fields'
+		lineageTag: ab12fd51-341d-4292-8842-19a0d7a04491
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Selection Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Selection Order'
+		formatString: 0
+		lineageTag: 0b31a95d-e775-403b-a50a-6222a77aa7cb
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Metric Selection' = calculated
+		mode: import
+		source =
+				{
+				    ("Completed and Current Projects", NAMEOF('Measures Table'[Current Projects (Latest; Homeowner)]), 0),
+				    ("Qualifying Rehab Expenses", NAMEOF('Measures Table'[QRE (Latest Phase; Homeowner)]), 1),
+				    ("Part 2 Projects", NAMEOF('Measures Table'[Current Part 2 Projects (Homeowner)]), 2),
+				    ("Part 3 Projects", NAMEOF('Measures Table'[Current Part 3 Projects (Homeowner)]), 3)
+				}
+
+	annotation PBI_Id = 07ef052f4f6d40cd98f01c402072c3ed
+

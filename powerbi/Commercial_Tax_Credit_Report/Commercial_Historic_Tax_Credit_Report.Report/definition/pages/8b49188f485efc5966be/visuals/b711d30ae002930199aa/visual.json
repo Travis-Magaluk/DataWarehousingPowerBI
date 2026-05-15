@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b711d30ae002930199aa",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "height": 720.32388663967606,
+    "width": 244.52235498826576,
+    "tabOrder": 5000
+  },
+  "visualGroup": {
+    "displayName": "Nav Panel",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "c708e48f972e455a6c03"
+}

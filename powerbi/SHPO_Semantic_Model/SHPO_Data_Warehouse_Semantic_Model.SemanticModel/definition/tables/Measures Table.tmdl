@@ -1,0 +1,642 @@
+table 'Measures Table'
+	lineageTag: 2b15945e-34cd-4239-9b80-e63385216f46
+
+	/// Sums all QRE dollars regardless of part and timeline.
+	measure 'Qualifying Rehab Expenses' = ```
+			
+			    SUM(
+			        Fact_CommercialTaxCredit[QualifyingRehabExpenses]
+			    )
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: CTC
+		lineageTag: 7a482b92-4313-4ad0-b55a-b403d53db878
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Sum of TotalProjectCosts for the latest phase of each project. Applies the same inclusion criteria as [QRE (Latest Phase; 5-year rule)]: Part 3 rows always included; Part 2 rows included only when IsLast5Years = 1; Part 1 rows excluded by HasMetrics = 1.
+	measure 'Total Project Costs (Latest Phase; 5-year rule)' =
+			
+			CALCULATE (
+			    SUM ( Fact_CommercialTaxCredit[TotalProjectCosts] ),
+			    Fact_CommercialTaxCredit[IsLatestPhase] = 1,
+			    Fact_CommercialTaxCredit[HasMetrics] = 1,
+			    FILTER (
+			        Fact_CommercialTaxCredit,
+			            Fact_CommercialTaxCredit[PartNumber] = 3
+			            || (
+			                Fact_CommercialTaxCredit[PartNumber] = 2
+			                && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+			            )
+			    )
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: CTC
+		lineageTag: 59769269-5516-410a-9a16-e029e804e940
+
+		changedProperty = IsHidden
+
+	/// Total project costs that exceed Qualifying Rehabilitation Expenses (QRE) — i.e. the non-QRE portion of total project spend. Computed as the difference between the two base measures; inherits all filter logic from both.
+	measure 'OtherCosts (Latest; 5-year rule)' = ```
+			
+			    [Total Project Costs (Latest Phase; 5-year rule)] - [QRE (Latest Phase; 5-year rule)]
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: CTC
+		lineageTag: 8228ab10-4aac-4b52-91c2-f0f95dd333d9
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Total housing created proposed pt 2 and completed part 3. Created housing is the difference in Housing Before vs. Housing After
+	measure 'Housing Created' = ```
+			
+			    CALCULATE(
+			        SUMX(
+			            Fact_CommercialTaxCredit,
+			            ([HousingUnitsAfter] - [HousingUnitsBefore])),
+			        Fact_CommercialTaxCredit[IsLatestPhase] = 1,
+			    Fact_CommercialTaxCredit[HasMetrics] = 1,
+			    FILTER (
+			        Fact_CommercialTaxCredit,
+			            Fact_CommercialTaxCredit[PartNumber] = 3
+			            || (
+			                Fact_CommercialTaxCredit[PartNumber] = 2
+			                && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+			            )
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: 7e0b1a25-119c-49bb-ad0a-85e7c3f5986e
+
+		changedProperty = IsHidden
+
+	/// Sum of QualifyingRehabExpenses for the latest phase of each project. Part 3 rows are always included; Part 2 rows are included only when the decision date falls within the last 5 calendar years. Part 1 rows are excluded by HasMetrics = 1 (Part 1 records have NULL metrics).
+	measure 'QRE (Latest Phase; 5-year rule)' = ```
+			
+			CALCULATE (
+			    SUM ( Fact_CommercialTaxCredit[QualifyingRehabExpenses] ),
+			    Fact_CommercialTaxCredit[IsLatestPhase] = 1,
+			    Fact_CommercialTaxCredit[HasMetrics] = 1,
+			    FILTER (
+			        Fact_CommercialTaxCredit,
+			            Fact_CommercialTaxCredit[PartNumber] = 3
+			            || (
+			                Fact_CommercialTaxCredit[PartNumber] = 2
+			                && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+			            )
+			    )
+			)
+			
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: CTC
+		lineageTag: db55c4a2-8f22-4eb6-86a4-5f8a35891ad9
+
+		changedProperty = IsHidden
+
+	/// Distinct count of projects (TaxCreditCommercialId) that satisfy the current program inclusion criteria: the row must represent the project's latest phase (IsLatestPhase = 1), AND be either a Part 3 decision (any date) or a Part 1/2 decision with a decision date within the last 5 calendar years.
+	measure 'Current Projects (Latest; 5-year rule)' =
+			
+			CALCULATE(
+			        DISTINCTCOUNT(Fact_CommercialTaxCredit[TaxCreditCommercialId]),
+			        Fact_CommercialTaxCredit[IsLatestPhase] = 1,
+			        FILTER(
+			            Fact_CommercialTaxCredit,
+			            Fact_CommercialTaxCredit[PartNumber] = 3
+			                || (
+			                    Fact_CommercialTaxCredit[PartNumber] IN {1,2}
+			                    && RELATED('Dim_Date'[IsLast5Years]) = 1
+			                )
+			        )
+			)
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: 0f94ecc0-b267-4b0e-8bed-89b5a46bcdae
+
+		changedProperty = IsHidden
+
+	/// Count of projects where Part 1 is the latest phase achieved and the Part 1 decision date falls within the last 5 calendar years. The 5-year constraint is enforced by the base measure via IsLast5Years on PartNumber IN {1;2}.
+	/// 
+	measure 'Current Part 1 Projects' = ```
+			
+			  VAR v =  
+			    CALCULATE(
+			        [Current Projects (Latest; 5-year rule)],
+			        Fact_CommercialTaxCredit[PartNumber] = 1
+			    )
+			RETURN 
+			    COALESCE(v, 0)
+			```
+		formatString: 0
+		displayFolder: CTC
+		lineageTag: 882f2088-9cae-4d9b-80f5-ae012cebae42
+
+		changedProperty = IsHidden
+
+	measure 'Part 2 In Progress QRE' = ```
+			
+			    VAR v =
+			        CALCULATE(
+			                [QRE (Latest Phase; 5-year rule)],
+			                REMOVEFILTERS(Fact_CommercialTaxCredit[PartNumber]),
+			                REMOVEFILTERS(Fact_CommercialTaxCredit[PhaseName]),
+			                Fact_CommercialTaxCredit[PartNumber] = 2
+			            )
+			        RETURN 
+			            COALESCE(v,0)
+			```
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: CTC
+		lineageTag: a5b2269b-1d20-4cd4-8dab-63f0930bfbeb
+
+		changedProperty = IsHidden
+
+	/// Count of projects where Part 2 is the latest phase achieved and the Part 2 decision date falls within the last 5 calendar years. The 5-year constraint is enforced by the base measure via IsLast5Years on PartNumber IN {1;2}.
+	measure 'Current Part 2 Projects' = ```
+			
+			  VAR v =  
+			    CALCULATE(
+			        [Current Projects (Latest; 5-year rule)],
+			        Fact_CommercialTaxCredit[PartNumber] = 2
+			    )
+			RETURN 
+			    COALESCE(v, 0)
+			```
+		formatString: 0
+		displayFolder: CTC
+		lineageTag: d3c77ef0-376e-40c8-b39a-63c72840a9a1
+
+		changedProperty = IsHidden
+
+	/// Count of projects where Part 3 is the latest phase achieved. Part 3 projects are not subject to the 5-year rule — all Part 3 records are included regardless of decision date.
+	measure 'Current Part 3 Projects' = ```
+			
+			  VAR v =  
+			    CALCULATE(
+			        [Current Projects (Latest; 5-year rule)],
+			        Fact_CommercialTaxCredit[PartNumber] = 3
+			    )
+			RETURN 
+			    COALESCE(v, 0)
+			```
+		formatString: 0
+		displayFolder: CTC
+		lineageTag: 1177d8d2-6708-482f-9b8b-afabcefeaec5
+
+		changedProperty = IsHidden
+
+	/// Row-level flag measure that returns 1 if the current row satisfies the program inclusion criteria, and 0 otherwise. Implements the same logic as [Current Projects (Latest; 5-year rule)] but using SELECTEDVALUE instead of CALCULATE filters, making it usable in row contexts (e.g., table visuals, conditional formatting). A row is included when IsLatestPhase = 1 AND (PartNumber = 3 OR (PartNumber IN {1,2} AND IsLast5Years = 1)).
+	measure 'Include (Current Program Row)' = ```
+			
+			VAR _Latest = SELECTEDVALUE(Fact_CommercialTaxCredit[IsLatestPhase])
+			VAR _Part = SELECTEDVALUE(Fact_CommercialTaxCredit[PartNumber])
+			VAR _5yr = SELECTEDVALUE('Dim_Date'[IsLast5Years])
+			RETURN 
+			IF (
+			    _Latest = 1
+			        && (
+			            _Part = 3
+			            || (_Part IN {1,2} && _5yr = 1 )
+			        ),
+			    1,
+			    0
+			)
+			```
+		formatString: 0
+		displayFolder: CTC
+		lineageTag: 7cd80594-4c97-4fb4-87e8-c1bfc31ca4b3
+
+		changedProperty = IsHidden
+
+	/// Total Qualifying Rehabilitation Expenses for projects where Part 2 is the latest phase reached. Clears any existing PartNumber and PhaseName filters before applying PartNumber = 2 to avoid double-filtering from report slicers.
+	measure 'Part 3 Completed QRE' = ```
+			
+			    VAR v =
+			        CALCULATE(
+			                [QRE (Latest Phase; 5-year rule)],
+			                REMOVEFILTERS(Fact_CommercialTaxCredit[PartNumber]),
+			                REMOVEFILTERS(Fact_CommercialTaxCredit[PhaseName]),
+			                Fact_CommercialTaxCredit[PartNumber] = 3
+			            )
+			        RETURN 
+			            COALESCE(v,0)
+			```
+		displayFolder: CTC
+		lineageTag: d14c3a96-1940-4767-8385-d80a7d49ca03
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Total Qualifying Rehabilitation Expenses for projects where Part 3 is the latest phase reached (i.e. completed projects). Clears any existing PartNumber and PhaseName filters before applying PartNumber = 3.
+	measure 'Part 3 Total Project Costs' = ```
+			
+			    VAR v =
+			        CALCULATE(
+			                [Total Project Costs (Latest Phase; 5-year rule)],
+			                REMOVEFILTERS(Fact_CommercialTaxCredit[PartNumber]),
+			                REMOVEFILTERS(Fact_CommercialTaxCredit[PhaseName]),
+			                REMOVEFILTERS('Dim_Date'[IsLast5Years]),
+			                Fact_CommercialTaxCredit[PartNumber] = 3
+			            )
+			        RETURN 
+			            COALESCE(v,0)
+			```
+		displayFolder: CTC
+		lineageTag: 7e7937fc-d429-4975-a85b-dfc1ab2ab60d
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Number of low or moderate housing units impacted by the rehabilitation of Commercial Tax Credit Projects.
+	measure 'Housing Rehabed' = ```
+			
+			    CALCULATE(
+			        SUM('Fact_CommercialTaxCredit'[HousingUnitsAfter]),
+			        Fact_CommercialTaxCredit[IsLatestPhase] = 1,
+			        Fact_CommercialTaxCredit[HasMetrics] = 1,
+			        FILTER (
+			            Fact_CommercialTaxCredit,
+			                Fact_CommercialTaxCredit[PartNumber] = 3
+			                || (
+			                    Fact_CommercialTaxCredit[PartNumber] = 2
+			                    && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+			                )
+			        )
+			    )
+			```
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: 570c10d8-a40f-4ec4-ac7e-54cde6eac53c
+
+		changedProperty = IsHidden
+
+	/// Total Low and Moderate Income Housing Created across all parts
+	measure 'Housing Low/Mod Created' = ```
+			
+			    CALCULATE(
+			        SUMX(
+			            Fact_CommercialTaxCredit,
+			            [LowModHousingUnitsAfter] - [LowModHousingUnitsBefore]
+			        ),
+			        Fact_CommercialTaxCredit[IsLatestPhase] = 1,
+			        Fact_CommercialTaxCredit[HasMetrics] = 1,
+			        FILTER (
+			            Fact_CommercialTaxCredit,
+			                Fact_CommercialTaxCredit[PartNumber] = 3
+			                || (
+			                    Fact_CommercialTaxCredit[PartNumber] = 2
+			                    && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+			                )
+			        )
+			    )
+			```
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: 5df924f6-834e-452c-8aac-7cc9183fcdf0
+
+		changedProperty = IsHidden
+
+	measure 'Housing Low/Mod Rehabed' = ```
+			
+			    CALCULATE(
+			        SUM(
+			            Fact_CommercialTaxCredit[LowModHousingUnitsAfter]
+			        ),
+			    Fact_CommercialTaxCredit[IsLatestPhase] = 1,
+			    Fact_CommercialTaxCredit[HasMetrics] = 1,
+			    FILTER (
+			        Fact_CommercialTaxCredit,
+			            Fact_CommercialTaxCredit[PartNumber] = 3
+			            || (
+			                Fact_CommercialTaxCredit[PartNumber] = 2
+			                && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+			            )
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: efdaa94a-516b-4b70-90f9-79b7ae833618
+
+		changedProperty = IsHidden
+
+	/// Number of Housing Units estimated to be currently rehabbed in Part two projects.
+	measure 'Housing Units Being Renovated' = ```
+			
+			    CALCULATE(
+			        [Housing Rehabed],
+			        Fact_CommercialTaxCredit[IsLatestPhase] = 1, 
+			        Fact_CommercialTaxCredit[PartNumber] = 2,
+			        Dim_Date[IsLast5Years] = 1
+			    )
+			```
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: 82190baf-5e8b-4f2b-82b6-dd47d89c2530
+
+		changedProperty = IsHidden
+
+	/// Total Low and Moderate Income Housing Created in Part 3 Projects
+	/// 
+	measure 'Housing Low/Mod Created (Part 3)' = ```
+			
+			    CALCULATE(
+			        [Housing Low/Mod Created],
+			        'Fact_CommercialTaxCredit'[IsLatestPhase] = 1,
+			        'Fact_CommercialTaxCredit'[PartNumber] = 3
+			    )
+			```
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: 41370fa4-ddad-43ac-a3e1-6abb5d2675bf
+
+		changedProperty = IsHidden
+
+	/// Total housing created in completed part 3 projects
+	/// 
+	measure 'Housing Created (Part 3)' = ```
+			
+			    CALCULATE(
+			        [Housing Created], 
+			        'Fact_CommercialTaxCredit'[IsLatestPhase] = 1,
+			        'Fact_CommercialTaxCredit'[PartNumber] = 3
+			    )
+			```
+		formatString: #,0
+		displayFolder: CTC
+		lineageTag: fa176ae4-ea63-4ab6-8363-43c0c7fa37be
+
+		changedProperty = IsHidden
+
+	measure 'Current Projects (Latest; Homeowner)' =
+			
+			CALCULATE(
+			        DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			        Fact_HomeownerTaxCredit[IsLatestPhase] = 1
+			)
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 08ca8e9b-6cd2-453a-be15-f850eedbc07b
+
+	measure 'Current Part 1 Projects (Homeowner)' = ```
+			
+			  VAR v =
+			    CALCULATE(
+			        [Current Projects (Latest; Homeowner)],
+			        Fact_HomeownerTaxCredit[PartNumber] = 1
+			    )
+			RETURN
+			    COALESCE(v, 0)
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 2bddd289-68f0-4bec-8701-65ff9fb3d590
+
+	measure 'Current Part 2 Projects (Homeowner)' = ```
+			
+			  VAR v =
+			    CALCULATE(
+			        [Current Projects (Latest; Homeowner)],
+			        Fact_HomeownerTaxCredit[PartNumber] = 2
+			    )
+			RETURN
+			    COALESCE(v, 0)
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 4cce456f-544c-47cc-8e16-55f59a7ab3dc
+
+	measure 'Current Part 3 Projects (Homeowner)' = ```
+			
+			  VAR v =
+			    CALCULATE(
+			        [Current Projects (Latest; Homeowner)],
+			        Fact_HomeownerTaxCredit[PartNumber] = 3
+			    )
+			RETURN
+			    COALESCE(v, 0)
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 59b46e10-5d37-4183-a352-1b334adaf063
+
+	measure 'Include (Current Program Row; Homeowner)' = ```
+			
+			VAR _Latest = SELECTEDVALUE(Fact_HomeownerTaxCredit[IsLatestPhase])
+			VAR _Part = SELECTEDVALUE(Fact_HomeownerTaxCredit[PartNumber])
+			VAR _5yr = SELECTEDVALUE('Dim_Date'[IsLast5Years])
+			RETURN 
+			IF (
+			    _Latest = 1
+			        && (
+			            _Part = 3
+			            || (_Part IN {1,2} && _5yr = 1 )
+			        ),
+			    1,
+			    0
+			)
+			```
+		formatString: 0
+		displayFolder: HTC
+		lineageTag: 77affb86-38a7-4d74-932c-dad17f215850
+
+	measure 'QRE (Latest Phase; Homeowner)' =
+			
+			CALCULATE (
+			    SUM ( Fact_HomeownerTaxCredit[QualifyingRehabExpenses]),
+			    Fact_HomeownerTaxCredit[IsLatestPhase] = 1,
+			    Fact_HomeownerTaxCredit[HasMetrics] = 1
+			)
+		formatString: #,0.00
+		displayFolder: HTC
+		lineageTag: 2c55e6f2-c405-4701-8c2b-b574646a3aee
+
+	measure 'Qualifying Rehab Expenses (Homeowner)' = ```
+			
+			    SUM(
+			        Fact_HomeownerTaxCredit[QualifyingRehabExpenses]
+			    )
+			```
+		formatString: #,0.00
+		displayFolder: HTC
+		lineageTag: 45997dc9-ea3f-4a93-92ba-962588b8bf02
+
+	measure 'Part 2 In Progress QRE (Homeowner)' = ```
+			
+			    VAR v =
+			        CALCULATE(
+			                [QRE (Latest Phase; Homeowner)],
+			                REMOVEFILTERS(Fact_HomeownerTaxCredit[PartNumber]),
+			                REMOVEFILTERS(Fact_HomeownerTaxCredit[PhaseName]),
+			                Fact_HomeownerTaxCredit[PartNumber] = 2
+			            )
+			        RETURN 
+			            COALESCE(v,0)
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 81a83929-665a-48de-b0c7-fe7e65ac049e
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Part 3 Completed QRE (Homeowner)' = ```
+			
+			    VAR v =
+			        CALCULATE(
+			                [QRE (Latest Phase; Homeowner)],
+			                REMOVEFILTERS(Fact_HomeownerTaxCredit[PartNumber]),
+			                REMOVEFILTERS(Fact_HomeownerTaxCredit[PhaseName]),
+			                Fact_HomeownerTaxCredit[PartNumber] = 3
+			            )
+			        RETURN 
+			            COALESCE(v,0)
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: a5e2a20b-c158-4039-b79e-6a6400adc238
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Avg QRE Differential Part 3 vs Part 2 (Homeowner)' = ```
+			
+			    AVERAGEX(
+			        FILTER(
+			            VALUES(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			            CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 2) > 0
+			                && CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 3) > 0
+			        ),
+			        VAR p2 = CALCULATE(SUM(Fact_HomeownerTaxCredit[QualifyingRehabExpenses]), Fact_HomeownerTaxCredit[PartNumber] = 2)
+			        VAR p3 = CALCULATE(SUM(Fact_HomeownerTaxCredit[QualifyingRehabExpenses]), Fact_HomeownerTaxCredit[PartNumber] = 3)
+			        RETURN p3 - p2
+			    )
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: HTC
+		lineageTag: 8f7c2a1b-5e3d-4f8c-9a2b-1c4d5e6f7g8h
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Avg Days Part 1 to Part 2 (Homeowner)' = ```
+			
+			    AVERAGEX(
+			        FILTER(
+			            VALUES(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			            CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 1) > 0
+			                && CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 2) > 0
+			        ),
+			        VAR p1Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 1)
+			        VAR p2Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 2)
+			        RETURN DATEDIFF(p1Date, p2Date, DAY)
+			    )
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 9g8h7i6j-5k4l-3m2n-1o0p-9q8r7s6t5u4v
+
+	measure 'Avg Days Part 2 to Part 3 (Homeowner)' = ```
+			
+			    AVERAGEX(
+			        FILTER(
+			            VALUES(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			            CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 2) > 0
+			                && CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 3) > 0
+			        ),
+			        VAR p2Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 2)
+			        VAR p3Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 3)
+			        RETURN DATEDIFF(p2Date, p3Date, DAY)
+			    )
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 1v2w3x4y-5z6a-7b8c-9d0e-1f2g3h4i5j6k
+
+	measure 'Avg Months Part 1 to Part 2 (Homeowner)' = ```
+			
+			    [Avg Days Part 1 to Part 2 (Homeowner)] / 30.4375
+			```
+		formatString: #,0.0
+		displayFolder: HTC
+		lineageTag: 2k3l4m5n-6o7p-8q9r-0s1t-2u3v4w5x6y7z
+
+	measure 'Avg Months Part 2 to Part 3 (Homeowner)' = ```
+			
+			    [Avg Days Part 2 to Part 3 (Homeowner)] / 30.4375
+			```
+		formatString: #,0.0
+		displayFolder: HTC
+		lineageTag: 3z4y5x6w-7v8u-9t0s-1r2q-3p4o5n6m7l8k
+
+	measure 'Avg Years Part 1 to Part 2 (Homeowner)' = ```
+			
+			    [Avg Days Part 1 to Part 2 (Homeowner)] / 365.25
+			```
+		formatString: #,0.00
+		displayFolder: HTC
+		lineageTag: 4k5j6i7h-8g9f-0e1d-2c3b-4a5z6y7x8w9v
+
+	measure 'Avg Years Part 2 to Part 3 (Homeowner)' = ```
+			
+			    [Avg Days Part 2 to Part 3 (Homeowner)] / 365.25
+			```
+		formatString: #,0.00
+		displayFolder: HTC
+		lineageTag: 5v6w7x8y-9z0a-1b2c-3d4e-5f6g7h8i9j0k
+
+	measure 'Current Projects Exempt from Fees (Homeowner)' = ```
+			
+			    CALCULATE(
+			        DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			        Fact_HomeownerTaxCredit[IsLatestPhase] = 1,
+			        TREATAS(
+			            SELECTCOLUMNS(
+			                FILTER(
+			                    Dim_HomeownerProjectAttributes,
+			                    Dim_HomeownerProjectAttributes[ExemptFromProgramFees] = TRUE()
+			                ),
+			                "ProjectID", Dim_HomeownerProjectAttributes[ProjectId]
+			            ),
+			            Fact_HomeownerTaxCredit[ProjectId]
+			        )
+			    )
+			```
+		formatString: 0
+		displayFolder: HTC
+		lineageTag: 6a7b8c9d-0e1f-2g3h-4i5j-6k7l8m9n0o1p
+
+	measure 'Current Projects with Income Producing Unit (Homeowner)' = ```
+			
+			    CALCULATE(
+			        DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			        Fact_HomeownerTaxCredit[IsLatestPhase] = 1,
+			        FILTER(
+			            Dim_HomeownerProjectAttributes,
+			            Dim_HomeownerProjectAttributes[IncomeProducingComponent] = TRUE()
+			        )
+			    )
+			```
+		formatString: #,0
+		displayFolder: HTC
+		lineageTag: 1p2o3n4m-5l6k-7j8i-9h0g-1f2e3d4c5b6a
+
+	partition 'Measures Table' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

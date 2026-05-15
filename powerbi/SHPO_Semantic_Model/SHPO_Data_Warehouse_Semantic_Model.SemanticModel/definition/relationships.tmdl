@@ -1,0 +1,41 @@
+relationship 7db0bf87-6c4c-4840-9f49-d81482db0119
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_CommercialTaxCredit.DecisionDate
+	toColumn: LocalDateTable_04e6afe0-e15c-48c5-ba59-7ac01d0d299f.Date
+
+relationship 51da3020-dc58-4f76-9ee6-3255a3799008
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Date.FullDate
+	toColumn: LocalDateTable_7b8922ba-eddc-4313-9324-830c12c88dc2.Date
+
+relationship AutoDetected_382e2aa8-e031-4e2f-8fd3-84654ca2e531
+	fromColumn: Fact_CommercialTaxCredit.ProjectId
+	toColumn: Dim_CommercialProjectAttributes.ProjectId
+
+relationship 1beb59ce-b0fc-d498-4451-10d595bb4e1a
+	fromColumn: Fact_CommercialTaxCredit.DecisionDateKey
+	toColumn: Dim_Date.DateKey
+
+relationship 886e3929-d836-c088-bbac-a8e2b9607b30
+	toCardinality: many
+	fromColumn: Fact_CommercialTaxCredit.USNId
+	toColumn: Dim_GeographyTall.USNId
+
+relationship 91733da6-519f-482b-ae85-7a108e1078a7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_HomeownerTaxCredit.DecisionDate
+	toColumn: LocalDateTable_58cb279c-b66b-463b-ac69-442f02039e3c.Date
+
+relationship ce4cd1f6-af85-ba65-cfa5-fc8ccaf15d13
+	toCardinality: many
+	fromColumn: Fact_HomeownerTaxCredit.USNId
+	toColumn: Dim_GeographyTall.USNId
+
+relationship ad295d6d-8930-8a9b-0855-6ec997cc3b8a
+	fromColumn: Fact_HomeownerTaxCredit.DecisionDateKey
+	toColumn: Dim_Date.DateKey
+
+relationship b57b71b1-cf25-b6f1-f716-8d9eda7a4458
+	fromColumn: Fact_HomeownerTaxCredit.TaxCreditHomeownerId
+	toColumn: Dim_HomeownerProjectAttributes.TaxCreditHomeownerId
+

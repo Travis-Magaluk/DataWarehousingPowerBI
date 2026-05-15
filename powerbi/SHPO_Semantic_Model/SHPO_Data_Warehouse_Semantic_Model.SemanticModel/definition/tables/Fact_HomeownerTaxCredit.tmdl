@@ -1,0 +1,336 @@
+table Fact_HomeownerTaxCredit
+	lineageTag: c7bb4d94-895b-4dd5-a9a7-80624b113178
+
+	measure measure_2 =
+			CALCULATE(
+			    COUNTROWS(Dim_HomeownerProjectAttributes),
+			    Dim_HomeownerProjectAttributes[ExemptFromProgramFees]=TRUE())
+		formatString: 0
+		lineageTag: 924ce33f-de9c-47ae-9600-5d1249500bd8
+
+	measure 'Measure 2' =
+			CALCULATE(DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			Dim_HomeownerProjectAttributes[ExemptFromProgramFees]=TRUE())
+		formatString: 0
+		lineageTag: b5872837-6fde-44d8-a6d5-48f73cb9898a
+
+	measure 'Measure 3' =
+			CALCULATE(
+			    DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+			    Fact_HomeownerTaxCredit[IsLatestPhase]=1,
+			    Dim_HomeownerProjectAttributes[ExemptFromProgramFees]=TRUE())
+		formatString: 0
+		lineageTag: d26590be-b906-4ffc-b914-ded7c2ad2df7
+
+	column ProjectId
+		dataType: int64
+		formatString: 0
+		lineageTag: 43dfb669-1b9e-45f0-97ae-9f88ba9f8b32
+		summarizeBy: count
+		sourceColumn: ProjectId
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProjectNum
+		dataType: string
+		lineageTag: 636dd427-afde-4f2e-94b6-09ad824b5055
+		summarizeBy: none
+		sourceColumn: ProjectNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaxCreditHomeownerId
+		dataType: int64
+		formatString: 0
+		lineageTag: 97d905fb-6c8d-48ec-961c-35de4c3af67d
+		summarizeBy: none
+		sourceColumn: TaxCreditHomeownerId
+
+		annotation SummarizationSetBy = Automatic
+
+	column USNId
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c68f206-c67e-4838-a444-39c271f8a268
+		summarizeBy: none
+		sourceColumn: USNId
+
+		annotation SummarizationSetBy = Automatic
+
+	column PartNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 27a7449b-27dc-4fd3-85a7-c740126cdaab
+		summarizeBy: sum
+		sourceColumn: PartNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhaseName
+		dataType: string
+		lineageTag: 852c3bc6-8141-4c3a-866f-22f2bd4a0fde
+		summarizeBy: none
+		sourceColumn: PhaseName
+
+		annotation SummarizationSetBy = Automatic
+
+	column PartDecision
+		dataType: string
+		lineageTag: bdf296e1-2600-4571-8adf-ecc3e437f884
+		summarizeBy: none
+		sourceColumn: PartDecision
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaxCreditDecisionId
+		dataType: int64
+		formatString: 0
+		lineageTag: f8704a44-fac2-4c8a-9b90-a92cf1dcd4be
+		summarizeBy: count
+		sourceColumn: TaxCreditDecisionId
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecisionDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 013d1bb0-b9de-4deb-b125-55e98c7ca87f
+		summarizeBy: none
+		sourceColumn: DecisionDate
+
+		variation Variation
+			isDefault
+			relationship: 91733da6-519f-482b-ae85-7a108e1078a7
+			defaultHierarchy: LocalDateTable_58cb279c-b66b-463b-ac69-442f02039e3c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecisionDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 39667933-aa6b-4ba2-81da-1f93528a7b4a
+		summarizeBy: none
+		sourceColumn: DecisionDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column QualifyingRehabExpenses
+		dataType: double
+		lineageTag: e4025888-8ccf-40ae-b75a-51eb3ed8724e
+		summarizeBy: sum
+		sourceColumn: QualifyingRehabExpenses
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column StateFeePaid
+		dataType: double
+		lineageTag: 2ec1ddc9-5646-430d-b30d-4ab804bee2f7
+		summarizeBy: sum
+		sourceColumn: StateFeePaid
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IsLatestPhase
+		dataType: int64
+		formatString: 0
+		lineageTag: 72c17148-1a3b-43c4-97f2-cc801dd1cc2c
+		summarizeBy: sum
+		sourceColumn: IsLatestPhase
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasMetrics
+		dataType: int64
+		formatString: 0
+		lineageTag: 7079860f-3292-4134-b398-3180a43dd49e
+		summarizeBy: sum
+		sourceColumn: HasMetrics
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_HomeownerTaxCredit = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("<SQL_SERVER>\<INSTANCE>", "CRIS", [Query="
+				/* ===========================================================================
+				   VIEW: FactHomeownerTaxCreditPhase
+				   PURPOSE:
+				       Provides one row per Homeowner Tax Credit Application + Phase (Part 1, 2, or 3).
+				       Combines:
+				         • Earliest decision per part
+				         • Phase-specific financial metrics (qualifying rehab expenses, fees paid)
+				         • Dimension keys for linking to other tables
+				         • Flags for IsLatestPhase and HasMetrics
+				
+				   PRIMARY KEY (logical):
+				       (TaxCreditHomeownerId, PartNumber)
+				
+				   DIMENSION LINKS:
+				       • TaxCreditHomeownerId → DimHomeownerProjectAttributes
+				       • ProjectId → DimHomeownerProjectAttributes (optional)
+				       • USNId → DimGeography
+				       • DecisionDateKey → DimDate
+				
+				   ---------------------------------------------------------------------------
+				   COLUMN DEFINITIONS
+				   ---------------------------------------------------------------------------
+				   ProjectId                         INT      -- Project identifier (from tblProject)
+				   ProjectNum                        NVARCHAR -- Internal project number (from tblProject)
+				   TaxCreditHomeownerId              INT      -- Homeowner tax credit application ID (from tblTaxCreditHomeowner)
+				   USNId                             INT      -- Representative Unique Site Number ID for geography linking
+				
+				   PartNumber                        INT      -- Part (1 = Eligibility, 2 = Proposed Work, 3 = Final Approval)
+				   PhaseName                         NVARCHAR -- Part label ('Part 1', 'Part 2', 'Part 3')
+				
+				   PartDecision                      NVARCHAR -- Simplified decision category ('Approve', 'Deny', 'CA', 'Other')
+				   TaxCreditDecisionId               INT      -- Original decision ID from tblTaxCreditHomeownerDecision
+				   DecisionDate                      DATE     -- Date of earliest decision for this part
+				   DecisionDateKey                   INT      -- YYYYMMDD integer key for joining to DimDate
+				
+				   QualifyingRehabExpenses           DECIMAL  -- Rehab cost; from Part 2 or 3 depending on PartNumber
+				   StateFeePaid                      DECIMAL  -- State fee amount paid; from Part 2 or 3 depending on PartNumber
+				
+				   IsLatestPhase                     BIT      -- 1 if this part is the highest phase achieved for the application
+				   HasMetrics                        BIT      -- 1 if the phase contains financial metrics (Part 2 & 3 only)
+				
+				   NOTES:
+				       • Part 1 rows will have NULLs for all financial columns.
+				       • Only the earliest decision per part is used.
+				       • Only applications with at least one decision are included.
+				   ===========================================================================
+				*/
+				
+				
+				/* ============================================================
+				   FACT TABLE: FactHomeownerTaxCreditPhase
+				   Purpose: Produces one row per Application + Phase (Part 1, 2, or 3)
+				   Includes: Earliest decision per phase, decision metadata,
+				             financial metrics, and dimension keys
+				   ============================================================ */
+				
+				-- ==========================================
+				-- Step 1: Get the earliest decision per application + part
+				-- ==========================================
+				WITH EarliestDecisions AS (
+				    SELECT
+				        tcd.TaxCreditHomeownerId,
+				        tcd.TaxCreditDecisionId,
+				        ltcd.TaxCreditPart AS PartNumber,
+				        tcd.DateDecision,
+				
+				        -- Map verbose decision IDs into simplified categories
+				        CASE
+				            WHEN ltcd.TaxCreditPart = 1 AND tcd.TaxCreditDecisionId IN (20) THEN 'Approve'
+				            WHEN ltcd.TaxCreditPart = 1 AND tcd.TaxCreditDecisionId IN (30) THEN 'Deny'
+				            WHEN ltcd.TaxCreditPart = 2 AND tcd.TaxCreditDecisionId = 21 THEN 'Approve'
+				            WHEN ltcd.TaxCreditPart = 2 AND tcd.TaxCreditDecisionId = 22 THEN 'CA'
+				            WHEN ltcd.TaxCreditPart = 2 AND tcd.TaxCreditDecisionId IN (23, 24) THEN 'Deny'
+				            WHEN ltcd.TaxCreditPart = 3 AND tcd.TaxCreditDecisionId IN (25) THEN 'Approve'
+				            WHEN ltcd.TaxCreditPart = 3 AND tcd.TaxCreditDecisionId = 31 THEN 'Deny'
+				            ELSE 'Other'
+				        END AS PartDecision,
+				
+				        -- Rank decisions chronologically within each part
+				        ROW_NUMBER() OVER (
+				            PARTITION BY tcd.TaxCreditHomeownerId, ltcd.TaxCreditPart
+				            ORDER BY tcd.DateDecision ASC
+				        ) AS rn
+				
+				    FROM dbo.tblTaxCreditHomeownerDecision tcd
+				    INNER JOIN dbo.lutTaxCreditDecision ltcd
+				        ON tcd.TaxCreditDecisionId = ltcd.TaxCreditDecisionId
+				    WHERE tcd.Active = 1
+				),
+				
+				-- ==========================================
+				-- Step 2: Keep only the earliest decision per part/application
+				-- ==========================================
+				FilteredEarliest AS (
+				    SELECT *
+				    FROM EarliestDecisions
+				    WHERE rn = 1
+				),
+				
+				-- ==========================================
+				-- Step 3: Select one representative USN per project (lowest-numbered)
+				-- Used to link project to geography table
+				-- ==========================================
+				USNSelection AS (
+				    SELECT
+				        xpu.ProjectId,
+				        MIN(gu.USNId) AS USNId
+				    FROM dbo.xrfProjectUSN xpu
+				    INNER JOIN dbo.tblUSN tu ON xpu.USNId = tu.USNId
+				    INNER JOIN CRISGIS.dbo.ViewUSNBldgPoint gu ON tu.USNNum = gu.USNNum
+				    GROUP BY xpu.ProjectId
+				)
+				
+				-- ==========================================
+				-- Step 4: Combine decisions, project info, and financial metrics
+				-- ==========================================
+				SELECT
+				    p.ProjectId,
+				    p.ProjectNum,
+				    h.TaxCreditHomeownerId,
+				    u.USNId,
+				
+				    -- Phase metadata
+				    fe.PartNumber,
+				    CASE fe.PartNumber
+				        WHEN 1 THEN 'Part 1'
+				        WHEN 2 THEN 'Part 2'
+				        WHEN 3 THEN 'Part 3'
+				    END AS PhaseName,
+				
+				    -- Decision info
+				    fe.PartDecision,
+				    fe.TaxCreditDecisionId,
+				    fe.DateDecision AS DecisionDate,
+				    CONVERT(INT, FORMAT(fe.DateDecision, 'yyyyMMdd')) AS DecisionDateKey,
+				
+				    -- Phase-specific financial data
+				    CASE WHEN fe.PartNumber = 2 THEN h.TotalEstimatedProjectCost
+				         WHEN fe.PartNumber = 3 THEN h.PartThreeTotalFinalProjectCost
+				         ELSE NULL END AS QualifyingRehabExpenses,
+				
+				    CASE WHEN fe.PartNumber = 2 THEN h.PartTwoFeeAmountPaid
+				         WHEN fe.PartNumber = 3 THEN h.PartThreeFeeAmountPaid
+				         ELSE NULL END AS StateFeePaid,
+				
+				    -- Flags
+				    CASE
+				        -- 1 if this part is the highest phase achieved for the application
+				        WHEN fe.PartNumber = (
+				            SELECT MAX(fe2.PartNumber)
+				            FROM FilteredEarliest fe2
+				            WHERE fe2.TaxCreditHomeownerId = fe.TaxCreditHomeownerId
+				        )
+				        THEN 1 ELSE 0
+				    END AS IsLatestPhase,
+				
+				    CASE WHEN fe.PartNumber IN (2,3) THEN 1 ELSE 0 END AS HasMetrics
+				
+				FROM dbo.tblTaxCreditHomeowner h
+				INNER JOIN dbo.tblProject p
+				    ON h.TaxCreditHomeownerId = p.TaxCreditHomeownerId
+				    AND p.Active = 1
+				LEFT JOIN FilteredEarliest fe
+				    ON h.TaxCreditHomeownerId = fe.TaxCreditHomeownerId
+				LEFT JOIN USNSelection u
+				    ON p.ProjectId = u.ProjectId
+				
+				WHERE fe.PartNumber IS NOT NULL
+				  AND h.Active = 1;
+				", CreateNavigationProperties=false])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

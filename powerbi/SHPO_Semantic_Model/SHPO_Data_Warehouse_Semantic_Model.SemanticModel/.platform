@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SHPO_Data_Warehouse_Semantic_Model"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6e6d0d46-2a7d-46ef-bf39-6fa16444529f"
+  }
+}

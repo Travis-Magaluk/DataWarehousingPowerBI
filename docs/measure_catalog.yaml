@@ -1,0 +1,1031 @@
+# Measure Catalog — source of truth.
+# Edit this file directly; run scripts/export_catalog_excel.py to regenerate docs/measure_catalog.xlsx.
+
+- name: "Current Projects (Latest; 5-year rule)"
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Distinct count of projects (TaxCreditCommercialId) that satisfy the current program inclusion
+    criteria: the row must represent the project's latest phase (IsLatestPhase = 1), AND be either
+    a Part 3 decision (any date) or a Part 1/2 decision with a decision date within the last 5
+    calendar years.
+  dax_formula: |
+    Current Projects (Latest; 5-year rule) =
+    CALCULATE(
+        DISTINCTCOUNT(Fact_Commercial_TC_Decisions[TaxCreditCommercialId]),
+        Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+        FILTER(
+            Fact_Commercial_TC_Decisions,
+                Fact_Commercial_TC_Decisions[PartNumber] = 3
+                || (
+                    Fact_Commercial_TC_Decisions[PartNumber] IN {1,2}
+                    && RELATED('Dim_Date'[IsLast5Years]) = 1
+                )
+        )
+    )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: "Single value — count of distinct TaxCreditCommercialId values"
+  filter_behavior_notes: >-
+    IsLatestPhase = 1 restricts to one row per project (the highest part reached). FILTER applies
+    the 5-year rule: Part 3 rows are unconditionally included; Part 1 and Part 2 rows are included
+    only when IsLast5Years = 1.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Current Part 1 Projects
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Count of projects where Part 1 is the latest phase achieved and the Part 1 decision date falls
+    within the last 5 calendar years. The 5-year constraint is enforced by the base measure via
+    IsLast5Years on PartNumber IN {1}.
+  dax_formula: |
+    Current Part 1 Projects =
+      VAR v =
+        CALCULATE(
+            [Current Projects (Latest; 5-year rule)],
+            Fact_Commercial_TC_Decisions[PartNumber] = 1
+        )
+    RETURN
+        COALESCE(v, 0)
+  dependencies: "Current Projects (Latest; 5-year rule)"
+  grain_context_notes: Single value — count of projects
+  filter_behavior_notes: >-
+    Applies PartNumber = 1 filter on top of base measure. Base measure already restricts
+    Part 1 to IsLast5Years = 1.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Current Part 2 Projects
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Count of projects where Part 2 is the latest phase achieved and the Part 2 decision date falls
+    within the last 5 calendar years. The 5-year constraint is enforced by the base measure via
+    IsLast5Years on PartNumber IN {2}.
+  dax_formula: |
+    Current Part 2 Projects =
+      VAR v =
+        CALCULATE(
+            [Current Projects (Latest; 5-year rule)],
+            Fact_Commercial_TC_Decisions[PartNumber] = 2
+        )
+    RETURN
+        COALESCE(v, 0)
+  dependencies: "Current Projects (Latest; 5-year rule)"
+  grain_context_notes: Single value — count of projects
+  filter_behavior_notes: >-
+    Applies PartNumber = 2 filter on top of base measure. Base measure already restricts
+    Part 2 to IsLast5Years = 1.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Current Part 3 Projects
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Count of projects where Part 3 is the latest phase achieved. Part 3 projects are not subject
+    to the 5-year rule — all Part 3 records are included regardless of decision date.
+  dax_formula: |
+    Current Part 3 Projects =
+      VAR v =
+        CALCULATE(
+            [Current Projects (Latest; 5-year rule)],
+            Fact_Commercial_TC_Decisions[PartNumber] = 3
+        )
+    RETURN
+        COALESCE(v, 0)
+  dependencies: "Current Projects (Latest; 5-year rule)"
+  grain_context_notes: Single value — count of projects
+  filter_behavior_notes: >-
+    Applies PartNumber = 3 filter on top of base measure. Base measure includes all Part 3 rows
+    unconditionally — no IsLast5Years constraint.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Housing Created
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Total housing created proposed pt 2 and completed part 3. 
+    Created housing is the difference between housing after and housing before, 
+    so this measure takes the delta in Housing Before vs. Housing After.
+  dax_formula: |
+    Housing Created =
+        CALCULATE(
+            SUMX(
+                Fact_Commercial_TC_Decisions,
+                ([HousingUnitsAfter] - [HousingUnitsBefore])),
+            Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+        Fact_Commercial_TC_Decisions[HasMetrics] = 1,
+        FILTER (
+            Fact_Commercial_TC_Decisions,
+                Fact_Commercial_TC_Decisions[PartNumber] = 3
+                || (
+                    Fact_Commercial_TC_Decisions[PartNumber] = 2
+                    && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+                )
+        )
+    )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: One Number
+  filter_behavior_notes: Filters out part two projects that are older than 5 years.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Housing Created (Part 3)"
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >- 
+    Total housing created in completed part 3 projects. Created housing is the delta in Housing Before vs. Housing After, 
+    so this measure takes the difference between those two metrics but only for part 3 projects.
+  dax_formula: |
+    Housing Created (Part 3) =
+        CALCULATE(
+            [Housing Created],
+            'Fact_Commercial_TC_Decisions'[IsLatestPhase] = 1,
+            'Fact_Commercial_TC_Decisions'[PartNumber] = 3
+        )
+  dependencies: "Fact_Commercial_TC_Decisions, Housing Created"
+  grain_context_notes: One Number
+  filter_behavior_notes: >-
+    Only gets projects where the part is the latest phase and also gets projects where the
+    latest part is part 3.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Housing Low / Mod Created (Part 3)"
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >- 
+    Total Low and Moderate Income Housing Created in Part 3 Projects. 
+    Low and Moderate Income Housing Created is the delta in Low and Moderate Income Housing Units Before vs. After, 
+    so this measure takes the difference between those two metrics but only for part 3 projects.
+  dax_formula: |
+    Housing Low / Mod Created (Part 3) =
+        CALCULATE(
+            [Housing Low/Mod Created],
+            'Fact_Commercial_TC_Decisions'[IsLatestPhase] = 1,
+            'Fact_Commercial_TC_Decisions'[PartNumber] = 3
+        )
+  dependencies: "Fact_Commercial_TC_Decisions, Housing Low/Mod Created"
+  grain_context_notes: One Number
+  filter_behavior_notes: >-
+    Only gets projects where the part is the latest phase and also gets projects where the
+    latest part is part 3.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Housing Low/Mod Created
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >- 
+    Total Low and Moderate Income Housing Created across all parts. 
+    Low/Mod Created Housing is the delta in Low/Mod Housing Units Before vs. After, 
+    so this measure takes the difference between those two metrics but for part 2 and part 3 projects. 
+    For part 2 projects, it only includes those with a decision in the last 5 years.
+  dax_formula: |
+    Housing Low/Mod Created =
+        CALCULATE(
+            SUMX(
+                Fact_Commercial_TC_Decisions,
+                [LowModHousingUnitsAfter] - [LowModHousingUnitsBefore]
+            ),
+            Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+            Fact_Commercial_TC_Decisions[HasMetrics] = 1,
+            FILTER (
+                Fact_Commercial_TC_Decisions,
+                    Fact_Commercial_TC_Decisions[PartNumber] = 3
+                    || (
+                        Fact_Commercial_TC_Decisions[PartNumber] = 2
+                        && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+                    )
+            )
+        )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: One Number
+  filter_behavior_notes: >-
+    Filters to part 2 and three projects. Includes all part 3 projects, but only part two
+    projects with a decision in the last 5 years.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Housing Low/Mod Rehabed
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Number of low or moderate housing units impacted by the rehabilitation of Commercial
+    Tax Credit Projects. Rehabbed housing is an estimate based on the number of housing units after rehab. 
+  dax_formula: |
+    Housing Low/Mod Rehabed =
+        CALCULATE(
+            SUM(
+                Fact_Commercial_TC_Decisions[LowModHousingUnitsAfter]
+            ),
+        Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+        Fact_Commercial_TC_Decisions[HasMetrics] = 1,
+        FILTER (
+            Fact_Commercial_TC_Decisions,
+                Fact_Commercial_TC_Decisions[PartNumber] = 3
+                || (
+                    Fact_Commercial_TC_Decisions[PartNumber] = 2
+                    && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+                )
+        )
+    )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: One Number
+  filter_behavior_notes: >-
+    Filters to part 2 and three projects. Includes all part 3 projects, but only part two
+    projects with a decision in the last 5 years. Instead of doing a differential of
+    Housing After - Housing Before, this just takes the housing after as a metric to
+    illustrate how many units are estimated to have been rehabilitated.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Housing Rehabed
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Number of housing units impacted by the rehabilitation of Commercial Tax Credit Projects.
+  dax_formula: |
+    Housing Rehabed =
+        CALCULATE(
+            SUM('Fact_Commercial_TC_Decisions'[HousingUnitsAfter]),
+            Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+            Fact_Commercial_TC_Decisions[HasMetrics] = 1,
+            FILTER (
+                Fact_Commercial_TC_Decisions,
+                    Fact_Commercial_TC_Decisions[PartNumber] = 3
+                    || (
+                        Fact_Commercial_TC_Decisions[PartNumber] = 2
+                        && RELATED ( 'Dim_Date'[IsLast5Years] ) = 1
+                    )
+            )
+        )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: One Number
+  filter_behavior_notes: >-
+    Filters to part 2 and three projects. Includes all part 3 projects, but only part two
+    projects with a decision in the last 5 years. Instead of doing a differential of
+    Housing After - Housing Before, this just takes the housing after as a metric to
+    illustrate how many units have been rehabilitated.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Housing Units Being Renovated
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: Number of Housing Units estimated to be currently under renovation in Part two projects.
+  dax_formula: |
+    Housing Units Being Renovated =
+        CALCULATE(
+            [Housing Rehabed],
+            Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+            Fact_Commercial_TC_Decisions[PartNumber] = 2,
+            Dim_Date[IsLast5Years] = 1
+        )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: One Number
+  filter_behavior_notes: >-
+    Filtering for rows where it is latest phase. Also filters to Part 2 projects only.
+    Has to be within the last 5 years of a decision.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Include (Current Program Row)"
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Row-level flag measure that returns 1 if the current row satisfies the program inclusion
+    criteria, and 0 otherwise. Implements the same logic as [Current Projects (Latest; 5-year rule)]
+    but using SELECTEDVALUE instead of CALCULATE filters, making it usable in row contexts
+    (e.g., table visuals, conditional formatting). A row is included when IsLatestPhase = 1
+    AND (PartNumber = 3 OR (PartNumber IN {1,2} AND IsLast5Years = 1)).
+  dax_formula: |
+    Include (Current Program Row) =
+    VAR _Latest = SELECTEDVALUE(Fact_Commercial_TC_Decisions[IsLatestPhase])
+    VAR _Part   = SELECTEDVALUE(Fact_Commercial_TC_Decisions[PartNumber])
+    VAR _5yr    = SELECTEDVALUE('Dim_Date'[IsLast5Years])
+    RETURN
+        IF(
+            _Latest = 1
+                && (
+                    _Part = 3
+                    || (_Part IN {1,2} && _5yr = 1)
+                ),
+            1,
+            0
+        )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: "Row-level — returns 1 or 0 per row"
+  filter_behavior_notes: >-
+    Returns 1 when: IsLatestPhase = 1 AND (PartNumber = 3 OR (PartNumber IN {1,2} AND
+    IsLast5Years = 1)). Returns 0 for all other rows including superseded phases and
+    Part 1/2 decisions older than 5 years.
+  format_string: "0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "OtherCosts (Latest; 5-year rule)"
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Total project costs that exceed Qualifying Rehabilitation Expenses (QRE) — i.e. the non-QRE
+    portion of total project spend. Computed as the difference between the two base measures;
+    inherits all filter logic from both.
+  dax_formula: |
+    OtherCosts (Latest; 5-year rule) =
+        [Total Project Costs (Latest Phase; 5-year rule)] - [QRE (Latest Phase; 5-year rule)]
+  dependencies: "Total Project Costs (Latest Phase; 5-year rule), QRE (Latest Phase; 5-year rule)"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    Inherits filters from both component measures: IsLatestPhase = 1, HasMetrics = 1,
+    PartNumber = 3 OR (PartNumber = 2 AND IsLast5Years = 1). No additional filters applied.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Part 2 In Progress QRE
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Total Qualifying Rehabilitation Expenses for projects where Part 2 is the latest phase
+    reached. Clears any existing PartNumber and PhaseName filters before applying PartNumber = 2
+    to avoid double-filtering from report slicers.
+  dax_formula: |
+    Part 2 In Progress QRE =
+        VAR v =
+            CALCULATE(
+                [QRE (Latest Phase; 5-year rule)],
+                REMOVEFILTERS(Fact_Commercial_TC_Decisions[PartNumber]),
+                REMOVEFILTERS(Fact_Commercial_TC_Decisions[PhaseName]),
+                Fact_Commercial_TC_Decisions[PartNumber] = 2
+            )
+        RETURN
+            COALESCE(v, 0)
+  dependencies: "Fact_Commercial_TC_Decisions, QRE (Latest Phase; 5-year rule)"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    Clears PartNumber and PhaseName filter context via REMOVEFILTERS, then applies
+    PartNumber = 2. Part 2 rows remain subject to IsLast5Years = 1 from the base measure.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Part 3 Completed QRE
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Total Qualifying Rehabilitation Expenses for projects where Part 3 is the latest phase
+    reached (i.e. completed projects). Clears any existing PartNumber and PhaseName filters
+    before applying PartNumber = 3.
+  dax_formula: |
+    Part 3 Completed QRE =
+        VAR v =
+            CALCULATE(
+                [QRE (Latest Phase; 5-year rule)],
+                REMOVEFILTERS(Fact_Commercial_TC_Decisions[PartNumber]),
+                REMOVEFILTERS(Fact_Commercial_TC_Decisions[PhaseName]),
+                Fact_Commercial_TC_Decisions[PartNumber] = 3
+            )
+        RETURN
+            COALESCE(v, 0)
+  dependencies: "Fact_Commercial_TC_Decisions, QRE (Latest Phase; 5-year rule)"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    Clears PartNumber and PhaseName filter context via REMOVEFILTERS, then applies
+    PartNumber = 3. No IsLast5Years constraint — all Part 3 rows are included.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Part 3 Total Project Costs
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Total project costs for projects where Part 3 is the latest phase reached. Explicitly removes
+    the IsLast5Years filter (in addition to PartNumber and PhaseName) because the base measure's
+    FILTER predicate evaluates IsLast5Years via RELATED — removing it ensures all Part 3 rows are
+    captured regardless of date.
+  dax_formula: |
+    Part 3 Total Project Costs =
+        VAR v =
+            CALCULATE(
+                [Total Project Costs (Latest Phase; 5-year rule)],
+                REMOVEFILTERS(Fact_Commercial_TC_Decisions[PartNumber]),
+                REMOVEFILTERS(Fact_Commercial_TC_Decisions[PhaseName]),
+                REMOVEFILTERS('Dim_Date'[IsLast5Years]),
+                Fact_Commercial_TC_Decisions[PartNumber] = 3
+            )
+        RETURN
+            COALESCE(v, 0)
+  dependencies: "Fact_Commercial_TC_Decisions, Total Project Costs (Latest Phase; 5-year rule)"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    Clears PartNumber, PhaseName, and IsLast5Years filters, then applies PartNumber = 3.
+    REMOVEFILTERS on IsLast5Years is necessary to prevent the base measure's RELATED predicate
+    from excluding rows based on date.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "QRE (Latest Phase; 5-year rule)"
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Sum of QualifyingRehabExpenses for the latest phase of each project. Part 3 rows are always
+    included; Part 2 rows are included only when the decision date falls within the last 5 calendar
+    years. Part 1 rows are excluded by HasMetrics = 1 (Part 1 records have NULL metrics).
+  dax_formula: |
+    QRE (Latest Phase; 5-year rule) =
+    CALCULATE(
+        SUM(Fact_Commercial_TC_Decisions[QualifyingRehabExpenses]),
+        Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+        Fact_Commercial_TC_Decisions[HasMetrics] = 1,
+        FILTER(
+            Fact_Commercial_TC_Decisions,
+                Fact_Commercial_TC_Decisions[PartNumber] = 3
+                || (
+                    Fact_Commercial_TC_Decisions[PartNumber] = 2
+                    && RELATED('Dim_Date'[IsLast5Years]) = 1
+                )
+        )
+    )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    IsLatestPhase = 1 removes superseded phases. HasMetrics = 1 excludes Part 1 rows (which
+    carry NULL financials). FILTER includes all Part 3 and only Part 2 rows where IsLast5Years = 1.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: Qualifying Rehab Expenses
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Aggregation
+  business_definition: Sums all QRE dollars regardless of part and timeline.
+  dax_formula: |
+    Qualifying Rehab Expenses =
+        SUM(
+            Fact_Commercial_TC_Decisions[QualifyingRehabExpenses]
+        )
+  dependencies: Fact_Commercial_TC_Decisions
+  grain_context_notes: Not sure what for.
+  filter_behavior_notes: null
+  format_string: "$#,##0"
+  shared_or_report_specific: null
+  certification_status: null
+  known_caveats: null
+
+- name: "Current Projects (Latest; Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Distinct count of homeowner tax credit applications (TaxCreditHomeownerId) that represent
+    the application's latest phase (IsLatestPhase = 1), regardless of decision date. All
+    applications at their highest part achieved are included.
+  dax_formula: |
+    Current Projects (Latest; Homeowner) =
+    CALCULATE(
+        DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+        Fact_HomeownerTaxCredit[IsLatestPhase] = 1
+    )
+  dependencies: "Fact_HomeownerTaxCredit"
+  grain_context_notes: "Single value — count of distinct TaxCreditHomeownerId values"
+  filter_behavior_notes: >-
+    IsLatestPhase = 1 restricts to one row per application (the highest part reached). No
+    date-based filtering is applied; all applications at their latest phase are included.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Current Part 1 Projects (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Count of homeowner applications where Part 1 is the latest phase achieved, regardless of
+    decision date.
+  dax_formula: |
+    Current Part 1 Projects (Homeowner) =
+      VAR v =
+        CALCULATE(
+            [Current Projects (Latest; Homeowner)],
+            Fact_HomeownerTaxCredit[PartNumber] = 1
+        )
+    RETURN
+        COALESCE(v, 0)
+  dependencies: "Current Projects (Latest; Homeowner)"
+  grain_context_notes: Single value — count of applications
+  filter_behavior_notes: >-
+    Applies PartNumber = 1 filter on top of base measure. Includes all Part 1 applications
+    at latest phase with no date constraint.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Current Part 2 Projects (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Count of homeowner applications where Part 2 is the latest phase achieved, regardless of
+    decision date.
+  dax_formula: |
+    Current Part 2 Projects (Homeowner) =
+      VAR v =
+        CALCULATE(
+            [Current Projects (Latest; Homeowner)],
+            Fact_HomeownerTaxCredit[PartNumber] = 2
+        )
+    RETURN
+        COALESCE(v, 0)
+  dependencies: "Current Projects (Latest; Homeowner)"
+  grain_context_notes: Single value — count of applications
+  filter_behavior_notes: >-
+    Applies PartNumber = 2 filter on top of base measure. Includes all Part 2 applications
+    at latest phase with no date constraint.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Current Part 3 Projects (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Count of homeowner applications where Part 3 is the latest phase achieved, regardless of
+    decision date.
+  dax_formula: |
+    Current Part 3 Projects (Homeowner) =
+      VAR v =
+        CALCULATE(
+            [Current Projects (Latest; Homeowner)],
+            Fact_HomeownerTaxCredit[PartNumber] = 3
+        )
+    RETURN
+        COALESCE(v, 0)
+  dependencies: "Current Projects (Latest; Homeowner)"
+  grain_context_notes: Single value — count of applications
+  filter_behavior_notes: >-
+    Applies PartNumber = 3 filter on top of base measure. Includes all Part 3 applications
+    at latest phase with no date constraint.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Include (Current Program Row; Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Row-level flag measure that returns 1 if the current row satisfies the homeowner program
+    inclusion criteria, and 0 otherwise. Uses SELECTEDVALUE instead of CALCULATE filters,
+    making it usable in row contexts (e.g., table visuals, conditional formatting). A row is
+    included when IsLatestPhase = 1 AND (PartNumber = 3 OR (PartNumber IN {1,2} AND
+    IsLast5Years = 1)).
+  dax_formula: |
+    Include (Current Program Row; Homeowner) =
+    VAR _Latest = SELECTEDVALUE(Fact_HomeownerTaxCredit[IsLatestPhase])
+    VAR _Part   = SELECTEDVALUE(Fact_HomeownerTaxCredit[PartNumber])
+    VAR _5yr    = SELECTEDVALUE('Dim_Date'[IsLast5Years])
+    RETURN
+    IF(
+        _Latest = 1
+            && (
+                _Part = 3
+                || (_Part IN {1,2} && _5yr = 1)
+            ),
+        1,
+        0
+    )
+  dependencies: "Fact_HomeownerTaxCredit, Dim_Date"
+  grain_context_notes: "Row-level — returns 1 or 0 per row"
+  filter_behavior_notes: >-
+    Returns 1 when: IsLatestPhase = 1 AND (PartNumber = 3 OR (PartNumber IN {1,2} AND
+    IsLast5Years = 1)). Returns 0 for all other rows including superseded phases and
+    Part 1/2 decisions older than 5 years.
+  format_string: "0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "QRE (Latest Phase; Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Sum of QualifyingRehabExpenses for the latest phase of each homeowner application, regardless
+    of decision date. Part 1 rows are excluded by HasMetrics = 1. Note: QualifyingRehabExpenses
+    maps to TotalEstimatedProjectCost for Part 2 and PartThreeTotalFinalProjectCost for Part 3
+    in the source data.
+  dax_formula: |
+    QRE (Latest Phase; Homeowner) =
+    CALCULATE(
+        SUM(Fact_HomeownerTaxCredit[QualifyingRehabExpenses]),
+        Fact_HomeownerTaxCredit[IsLatestPhase] = 1,
+        Fact_HomeownerTaxCredit[HasMetrics] = 1
+    )
+  dependencies: "Fact_HomeownerTaxCredit"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    IsLatestPhase = 1 removes superseded phases. HasMetrics = 1 excludes Part 1 rows (which
+    carry NULL financials). All Part 2 and Part 3 rows at latest phase are included with no
+    date constraint.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Qualifying Rehab Expenses (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: Sums all QRE dollars for homeowner applications regardless of part and timeline.
+  dax_formula: |
+    Qualifying Rehab Expenses (Homeowner) =
+        SUM(
+            Fact_HomeownerTaxCredit[QualifyingRehabExpenses]
+        )
+  dependencies: Fact_HomeownerTaxCredit
+  grain_context_notes: Single value — currency
+  filter_behavior_notes: null
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Part 2 In Progress QRE (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Total QRE for homeowner applications where Part 2 is the latest phase reached, regardless
+    of decision date. Clears any existing PartNumber and PhaseName filters before applying
+    PartNumber = 2 to avoid double-filtering from report slicers.
+  dax_formula: |
+    Part 2 In Progress QRE (Homeowner) =
+        VAR v =
+            CALCULATE(
+                [QRE (Latest Phase; Homeowner)],
+                REMOVEFILTERS(Fact_HomeownerTaxCredit[PartNumber]),
+                REMOVEFILTERS(Fact_HomeownerTaxCredit[PhaseName]),
+                Fact_HomeownerTaxCredit[PartNumber] = 2
+            )
+        RETURN
+            COALESCE(v, 0)
+  dependencies: "Fact_HomeownerTaxCredit, QRE (Latest Phase; Homeowner)"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    Clears PartNumber and PhaseName filter context via REMOVEFILTERS, then applies
+    PartNumber = 2. No date constraint — all Part 2 applications at latest phase are included.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Part 3 Completed QRE (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Total QRE for homeowner applications where Part 3 is the latest phase reached (i.e. completed
+    applications). Clears any existing PartNumber and PhaseName filters before applying PartNumber = 3.
+  dax_formula: |
+    Part 3 Completed QRE (Homeowner) =
+        VAR v =
+            CALCULATE(
+                [QRE (Latest Phase; Homeowner)],
+                REMOVEFILTERS(Fact_HomeownerTaxCredit[PartNumber]),
+                REMOVEFILTERS(Fact_HomeownerTaxCredit[PhaseName]),
+                Fact_HomeownerTaxCredit[PartNumber] = 3
+            )
+        RETURN
+            COALESCE(v, 0)
+  dependencies: "Fact_HomeownerTaxCredit, QRE (Latest Phase; Homeowner)"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    Clears PartNumber and PhaseName filter context via REMOVEFILTERS, then applies PartNumber = 3.
+    All Part 3 applications at latest phase are included.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Avg QRE Differential Part 3 vs Part 2 (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Average difference between Part 3 and Part 2 QRE estimates across homeowner applications that
+    advanced from Part 2 to Part 3. Computes (Part 3 QRE - Part 2 QRE) per application, then
+    averages the result. Negative values indicate the final cost estimate was lower than the
+    proposal; positive values indicate an increase.
+  dax_formula: |
+    Avg QRE Differential Part 3 vs Part 2 (Homeowner) =
+    AVERAGEX(
+        FILTER(
+            VALUES(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+            CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 2) > 0
+                && CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 3) > 0
+        ),
+        VAR p2 = CALCULATE(SUM(Fact_HomeownerTaxCredit[QualifyingRehabExpenses]), Fact_HomeownerTaxCredit[PartNumber] = 2)
+        VAR p3 = CALCULATE(SUM(Fact_HomeownerTaxCredit[QualifyingRehabExpenses]), Fact_HomeownerTaxCredit[PartNumber] = 3)
+        RETURN p3 - p2
+    )
+  dependencies: "Fact_HomeownerTaxCredit"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    Iterates over applications that have both Part 2 and Part 3 rows. Non-matching applications
+    are excluded from the AVERAGEX denominator. Returns BLANK when no applications have both parts.
+  format_string: "$#,##0.00"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: >-
+    QualifyingRehabExpenses field maps to TotalEstimatedProjectCost for Part 2 and
+    PartThreeTotalFinalProjectCost for Part 3 in the source fact table.
+
+- name: "Avg Days Part 1 to Part 2 (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Average number of days between Part 1 and Part 2 decision dates for homeowner applications
+    that progressed from Part 1 through Part 2. Computes DATEDIFF in days for each application,
+    then averages.
+  dax_formula: |
+    Avg Days Part 1 to Part 2 (Homeowner) =
+    AVERAGEX(
+        FILTER(
+            VALUES(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+            CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 1) > 0
+                && CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 2) > 0
+        ),
+        VAR p1Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 1)
+        VAR p2Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 2)
+        RETURN DATEDIFF(p1Date, p2Date, DAY)
+    )
+  dependencies: "Fact_HomeownerTaxCredit"
+  grain_context_notes: "Single value — integer (days)"
+  filter_behavior_notes: >-
+    Iterates over applications that have both Part 1 and Part 2 rows. Non-matching applications
+    are excluded from the AVERAGEX denominator. Returns BLANK when no applications have both parts.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: >-
+    Uses DecisionDate from the fact table (the earliest decision per part). If an application
+    has multiple decisions per part, the minimum date is used.
+
+- name: "Avg Days Part 2 to Part 3 (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Average number of days between Part 2 and Part 3 decision dates for homeowner applications
+    that progressed from Part 2 through Part 3. Computes DATEDIFF in days for each application,
+    then averages.
+  dax_formula: |
+    Avg Days Part 2 to Part 3 (Homeowner) =
+    AVERAGEX(
+        FILTER(
+            VALUES(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+            CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 2) > 0
+                && CALCULATE(COUNTROWS(Fact_HomeownerTaxCredit), Fact_HomeownerTaxCredit[PartNumber] = 3) > 0
+        ),
+        VAR p2Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 2)
+        VAR p3Date = CALCULATE(MIN(Fact_HomeownerTaxCredit[DecisionDate]), Fact_HomeownerTaxCredit[PartNumber] = 3)
+        RETURN DATEDIFF(p2Date, p3Date, DAY)
+    )
+  dependencies: "Fact_HomeownerTaxCredit"
+  grain_context_notes: "Single value — integer (days)"
+  filter_behavior_notes: >-
+    Iterates over applications that have both Part 2 and Part 3 rows. Non-matching applications
+    are excluded from the AVERAGEX denominator. Returns BLANK when no applications have both parts.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: >-
+    Uses DecisionDate from the fact table (the earliest decision per part). If an application
+    has multiple decisions per part, the minimum date is used.
+
+- name: "Avg Months Part 1 to Part 2 (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Average timeframe in months between Part 1 and Part 2 completion for homeowner applications.
+    Derived from the Avg Days measure, divided by 30.4375 (average days per month).
+  dax_formula: |
+    Avg Months Part 1 to Part 2 (Homeowner) =
+    [Avg Days Part 1 to Part 2 (Homeowner)] / 30.4375
+  dependencies: "Avg Days Part 1 to Part 2 (Homeowner)"
+  grain_context_notes: "Single value — decimal months"
+  filter_behavior_notes: >-
+    Inherits all filter logic from the base days measure. Returns BLANK when the denominator
+    (days measure) returns BLANK.
+  format_string: "#,##0.0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Avg Months Part 2 to Part 3 (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Average timeframe in months between Part 2 and Part 3 completion for homeowner applications.
+    Derived from the Avg Days measure, divided by 30.4375 (average days per month).
+  dax_formula: |
+    Avg Months Part 2 to Part 3 (Homeowner) =
+    [Avg Days Part 2 to Part 3 (Homeowner)] / 30.4375
+  dependencies: "Avg Days Part 2 to Part 3 (Homeowner)"
+  grain_context_notes: "Single value — decimal months"
+  filter_behavior_notes: >-
+    Inherits all filter logic from the base days measure. Returns BLANK when the denominator
+    (days measure) returns BLANK.
+  format_string: "#,##0.0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Avg Years Part 1 to Part 2 (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Average timeframe in years between Part 1 and Part 2 completion for homeowner applications.
+    Derived from the Avg Days measure, divided by 365.25 (average days per year).
+  dax_formula: |
+    Avg Years Part 1 to Part 2 (Homeowner) =
+    [Avg Days Part 1 to Part 2 (Homeowner)] / 365.25
+  dependencies: "Avg Days Part 1 to Part 2 (Homeowner)"
+  grain_context_notes: "Single value — decimal years"
+  filter_behavior_notes: >-
+    Inherits all filter logic from the base days measure. Returns BLANK when the denominator
+    (days measure) returns BLANK.
+  format_string: "#,##0.00"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Avg Years Part 2 to Part 3 (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Aggregation
+  business_definition: >-
+    Average timeframe in years between Part 2 and Part 3 completion for homeowner applications.
+    Derived from the Avg Days measure, divided by 365.25 (average days per year).
+  dax_formula: |
+    Avg Years Part 2 to Part 3 (Homeowner) =
+    [Avg Days Part 2 to Part 3 (Homeowner)] / 365.25
+  dependencies: "Avg Days Part 2 to Part 3 (Homeowner)"
+  grain_context_notes: "Single value — decimal years"
+  filter_behavior_notes: >-
+    Inherits all filter logic from the base days measure. Returns BLANK when the denominator
+    (days measure) returns BLANK.
+  format_string: "#,##0.00"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Current Projects Exempt from Fees (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Distinct count of homeowner tax credit applications at their latest phase where the household
+    income is under $60K and thus exempt from state program fees (ExemptFromProgramFees = 1).
+  dax_formula: |
+    Current Projects Exempt from Fees (Homeowner) =
+    CALCULATE(
+        DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+        Fact_HomeownerTaxCredit[IsLatestPhase] = 1,
+        FILTER(
+            Dim_HomeownerProjectAttributes,
+            Dim_HomeownerProjectAttributes[ExemptFromProgramFees] = 1
+        )
+    )
+  dependencies: "Fact_HomeownerTaxCredit, Dim_HomeownerProjectAttributes"
+  grain_context_notes: "Single value — count of distinct TaxCreditHomeownerId values"
+  filter_behavior_notes: >-
+    IsLatestPhase = 1 restricts to one row per application (the highest part reached).
+    FILTER on Dim_HomeownerProjectAttributes restricts to rows where ExemptFromProgramFees = 1
+    (household income under $60K). The relationship between tables carries this filter to the fact table.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Current Projects with Income Producing Unit (Homeowner)"
+  display_folder: HTC
+  subject_area: Homeowner Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Distinct count of homeowner tax credit applications at their latest phase where the property
+    includes a multi-family or income-producing component (IncomeProducingComponent = 1).
+  dax_formula: |
+    Current Projects with Income Producing Unit (Homeowner) =
+    CALCULATE(
+        DISTINCTCOUNT(Fact_HomeownerTaxCredit[TaxCreditHomeownerId]),
+        Fact_HomeownerTaxCredit[IsLatestPhase] = 1,
+        FILTER(
+            Dim_HomeownerProjectAttributes,
+            Dim_HomeownerProjectAttributes[IncomeProducingComponent] = 1
+        )
+    )
+  dependencies: "Fact_HomeownerTaxCredit, Dim_HomeownerProjectAttributes"
+  grain_context_notes: "Single value — count of distinct TaxCreditHomeownerId values"
+  filter_behavior_notes: >-
+    IsLatestPhase = 1 restricts to one row per application (the highest part reached).
+    FILTER on Dim_HomeownerProjectAttributes restricts to rows where IncomeProducingComponent = 1
+    (property has multi-family or income-producing unit). The relationship between tables carries this filter to the fact table.
+  format_string: "#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null
+
+- name: "Total Project Costs (Latest Phase; 5-year rule)"
+  display_folder: Commercial Tax Credit
+  subject_area: Commercial Tax Credit
+  measure_type: Base
+  business_definition: >-
+    Sum of TotalProjectCosts for the latest phase of each project. Applies the same inclusion
+    criteria as [QRE (Latest Phase; 5-year rule)]: Part 3 rows always included; Part 2 rows
+    included only when IsLast5Years = 1; Part 1 rows excluded by HasMetrics = 1.
+  dax_formula: |
+    Total Project Costs (Latest Phase; 5-year rule) =
+    CALCULATE(
+        SUM(Fact_Commercial_TC_Decisions[TotalProjectCosts]),
+        Fact_Commercial_TC_Decisions[IsLatestPhase] = 1,
+        Fact_Commercial_TC_Decisions[HasMetrics] = 1,
+        FILTER(
+            Fact_Commercial_TC_Decisions,
+                Fact_Commercial_TC_Decisions[PartNumber] = 3
+                || (
+                    Fact_Commercial_TC_Decisions[PartNumber] = 2
+                    && RELATED('Dim_Date'[IsLast5Years]) = 1
+                )
+        )
+    )
+  dependencies: "Fact_Commercial_TC_Decisions, Dim_Date"
+  grain_context_notes: "Single value — currency"
+  filter_behavior_notes: >-
+    IsLatestPhase = 1 removes superseded phases. HasMetrics = 1 excludes Part 1 rows. FILTER
+    includes all Part 3 and only Part 2 rows where IsLast5Years = 1.
+  format_string: "$#,##0"
+  shared_or_report_specific: Report Specific
+  certification_status: Draft
+  known_caveats: null

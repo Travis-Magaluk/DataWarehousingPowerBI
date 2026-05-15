@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Homeowner_Historic_Tax_Credit_Report"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c543ae47-7058-4b31-836d-a08c9f959bb5"
+  }
+}

@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Fact_CommercialTaxCredit","Dim_Date","Dim_CommercialProjectAttributes","Measures Table","Dim_GeographyTall","Dim_HomeownerProjectAttributes","Fact_HomeownerTaxCredit"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Fact_CommercialTaxCredit
+ref table DateTableTemplate_8c3880f2-9c8a-41b8-9003-909b12878949
+ref table LocalDateTable_04e6afe0-e15c-48c5-ba59-7ac01d0d299f
+ref table Dim_Date
+ref table LocalDateTable_7b8922ba-eddc-4313-9324-830c12c88dc2
+ref table Dim_CommercialProjectAttributes
+ref table 'Measures Table'
+ref table Dim_GeographyTall
+ref table Dim_HomeownerProjectAttributes
+ref table Fact_HomeownerTaxCredit
+ref table LocalDateTable_58cb279c-b66b-463b-ac69-442f02039e3c
+
+ref cultureInfo en-US
+

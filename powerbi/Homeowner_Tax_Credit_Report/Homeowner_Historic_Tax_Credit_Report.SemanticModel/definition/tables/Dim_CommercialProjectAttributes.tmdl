@@ -1,0 +1,174 @@
+table Dim_CommercialProjectAttributes
+	isHidden
+	lineageTag: 3ecaf604-84e6-4ab2-aa5d-20b85d6f5696
+	sourceLineageTag: ec5cc9b9-da11-4015-b1d7-6ca2af330203
+
+	/// Primary key of tblProject in CRIS.
+	column ProjectId
+		dataType: int64
+		isHidden
+		isNullable: false
+		formatString: 0
+		lineageTag: 3e27805a-119f-4ddf-ba79-62ce5b5f7108
+		sourceLineageTag: dc1d046e-d32a-4bd5-b5e3-2a951f37cd75
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ProjectId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// PK of tblTaxCreditCommercial. USed to link other tables.
+	column TaxCreditCommercialId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aec6a20f-372a-48c8-8438-9fddfdaa7066
+		sourceLineageTag: 2cf0b75f-83c7-45bb-bb07-0523852707b8
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: TaxCreditCommercialId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// National Parks Service ID Number. This is used to validate CRIS data against NPS data.
+	column NPSProjectNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 54f826b1-2567-43d9-8780-cc3b5ac70bb4
+		sourceLineageTag: 43909042-62ef-4e29-bc24-406a53191b9c
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: NPSProjectNumber
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// PR Number for lookup in CRIS.
+	column ProjectNum
+		dataType: string
+		isHidden
+		lineageTag: 603f66bc-c791-490f-809a-4ac9571a8676
+		sourceLineageTag: 453d20cf-e285-458c-818f-0fdcc62f2e6b
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ProjectNum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Name of the project.
+	column ProjectName
+		dataType: string
+		isHidden
+		lineageTag: ca975f0d-ad13-4151-b09e-afc95b4abbdd
+		sourceLineageTag: 27da1520-a0e2-4197-b05b-0038c657f181
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ProjectName
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Comment about the project
+	column Comment
+		dataType: string
+		isHidden
+		lineageTag: e000b913-c56b-4032-b425-4974ed46161d
+		sourceLineageTag: c206a289-9408-4f6b-b917-291686509702
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: Comment
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Square ft. after rehabilitation
+	column FloorAreaRehabSqFtBefore
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8db1b4f0-d9e4-4d82-9461-c83bf9e6c500
+		sourceLineageTag: 0d66e506-b813-4c49-aec1-6c1cfe06659b
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: FloorAreaRehabSqFtBefore
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Square ft. after rehabilitation
+	column FloorAreaRehabSqFtAfter
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 17bb6095-8e1e-43f8-ae3b-ae4b3f5eff52
+		sourceLineageTag: 226410e3-2f9e-4370-be7d-73f26cb15ea4
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: FloorAreaRehabSqFtAfter
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Description of uses for the building prior to rehabilitation
+	column UsesBefore
+		dataType: string
+		isHidden
+		lineageTag: 591d2a68-235b-407c-8f10-5d499446a2f3
+		sourceLineageTag: 371ae14c-acc9-4d5a-a39d-bdd48367a7c5
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: UsesBefore
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Description of uses for the building after rehabilitation
+	column UsesAfter
+		dataType: string
+		isHidden
+		lineageTag: 8aaff5ac-d65b-4bdb-a703-08748302f68b
+		sourceLineageTag: 2059fea0-734f-4e96-9b23-0ca41a251587
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: UsesAfter
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	/// Number of phases in the project.
+	column NumPhases
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e38b1b86-e2df-4b2a-8761-5c358910dc28
+		sourceLineageTag: ee57725b-2a08-44f8-a452-a7ef2a6c67a0
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: NumPhases
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_CommercialProjectAttributes = entity
+		mode: directQuery
+		source
+			entityName: Dim_CommercialProjectAttributes
+			expressionSource: 'DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model'
+
+	changedProperty = IsHidden
+

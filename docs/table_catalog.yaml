@@ -1,0 +1,215 @@
+# Table Catalog — source of truth.
+# Edit this file directly; run scripts/export_catalog_excel.py to regenerate docs/measure_catalog.xlsx.
+
+- table_name: Fact_Commercial_TC_Decisions
+  table_type: Fact
+  subject_area: Commercial Tax Credit
+  grain: One row per TaxCreditCommercialId + PartNumber
+  business_purpose: >-
+    Tracks each phase decision (Part 1, 2, or 3) for commercial tax credit projects,
+    including decision outcome, financial metrics, and housing unit counts. Supports
+    phase-level and project-level aggregations via the IsLatestPhase and HasMetrics flags.
+  primary_key: "(TaxCreditCommercialId, PartNumber) — composite logical key; no surrogate key assigned"
+  foreign_keys: >-
+    DecisionDateKey → Dim_Date.DateKey;
+    TaxCreditCommercialId → Dim_ProjectAttributes.TaxCreditCommercialId;
+    USNId → Dim_GeographyTall.USNId
+  related_tables: "Dim_ProjectAttributes; Dim_Date; Dim_GeographyTall"
+  source_system: "CRIS; CRISGIS"
+  source_objects: >-
+    CRIS.dbo.tblTaxCreditCommercial; CRIS.dbo.tblTaxCreditCommercialDecision;
+    CRIS.dbo.lutTaxCreditDecision; CRIS.dbo.tblProject; CRIS.dbo.xrfProjectUSN;
+    CRIS.dbo.tblUSN; CRISGIS.dbo.ViewUSNBldgPoint
+  sql_file: sql/facts/fact_commercial_tax_credit.sql
+  load_method: Direct SQL query via Power BI Get Data
+  shared_or_domain_specific: Domain Specific
+  status: In Production
+  data_quality_notes: >-
+    Part 1 rows contain NULLs for all financial and housing metric columns. Only the earliest
+    decision per part is retained. Only active projects with at least one decision are included.
+    Note: The earliest decison can have instances where the decision is a denial however the project later gets approved through an amendment or appeal. 
+    In these cases projects can show denial in all metrics but still included in the model. 
+    This is a small number of projects but is worth noting for data quality and interpretation purposes.
+  used_in_reports: "Yes"
+  contains_sensitive_data: "No"
+  row_count_estimate: "7,000 - 10,000"
+  performance_notes: >-
+    Simple query; the IsLatestPhase flag uses a correlated subquery that may add overhead at
+    larger scale. Performance is acceptable at current row counts. No ETL required at this time.
+
+- table_name: Dim_CommercialProjectAttributes
+  table_type: Dimension
+  subject_area: Commercial Tax Credit
+  grain: One row per ProjectId
+  business_purpose: >-
+    Provides project-level descriptive attributes for commercial tax credit applications,
+    including project identity, floor area measurements, building uses before and after
+    rehabilitation, and phase count. Supports project-level slicing and filtering in reports.
+  primary_key: "ProjectId — logical primary key; no surrogate key assigned"
+  foreign_keys: "TaxCreditCommercialId (joined from Fact_Commercial_TC_Decisions on TaxCreditCommercialId)"
+  related_tables: Fact_Commercial_TC_Decisions
+  source_system: CRIS
+  source_objects: "CRIS.dbo.tblProject; CRIS.dbo.tblTaxCreditCommercial"
+  sql_file: sql/dimensions/dim_commercial_project_attributes.sql
+  load_method: Direct SQL query via Power BI Get Data
+  shared_or_domain_specific: Domain Specific
+  status: In Production
+  data_quality_notes: >-
+    ProjectId is the logical primary key but also serves as a foreign key in the source schema
+    (tblProject references tblTaxCreditCommercial). Row uniqueness is assumed via tblProject;
+    no surrogate key has been assigned.
+  used_in_reports: "Yes"
+  contains_sensitive_data: "No"
+  row_count_estimate: "4,500 - 5,500"
+  performance_notes: >-
+    Simple two-table inner join. Performance is acceptable at current row counts.
+    No ETL required at this time.
+
+- table_name: Dim_Date
+  table_type: Dimension
+  subject_area: General
+  grain: "One row per calendar date, 1995-01-01 through 2028-12-31"
+  business_purpose: >-
+    Generates a complete calendar date dimension covering 1995 through 2028. Provides integer
+    surrogate date keys, calendar breakdown labels, Federal and NYS fiscal year assignments,
+    and dynamic relative period flags. All relative period flags recalculate on each query
+    execution using GETDATE().
+  primary_key: DateKey — INT in YYYYMMDD format
+  foreign_keys: None
+  related_tables: Fact_Commercial_TC_Decisions
+  source_system: None (generated via recursive CTE)
+  source_objects: None
+  sql_file: sql/dimensions/dim_date.sql
+  load_method: Direct SQL query via Power BI Get Data
+  shared_or_domain_specific: Shared
+  status: In Production
+  data_quality_notes: >-
+    Date range (1995 - 2028) is hardcoded in the recursive CTE anchor. The upper bound must be
+    extended manually as the range approaches expiration. Relative period flags (IsCurrentYear,
+    IsLast5Years, etc.) are dynamic and will remain accurate without intervention.
+    ADD FEATURE: Extend end date dynamically based on current date to avoid manual updates.
+  used_in_reports: "Yes"
+  contains_sensitive_data: "No"
+  row_count_estimate: "12419"
+  performance_notes: >-
+    Lightweight recursive CTE with no source table reads. Performance is negligible.
+    No ETL required at this time.
+
+- table_name: Dim_GeographyTall
+  table_type: Dimension
+  subject_area: General
+  grain: >-
+    One row per USNId + GeographyType (7 rows per USN: MCD, County, Congressional District,
+    Assembly District, Senate District, OPRHP Region, REDC)
+  business_purpose: >-
+    Provides geographic attributes for each USN (Unique Site Number) associated with active
+    commercial tax credit projects. The tall format supports flexible cross-geography filtering
+    in Power BI without requiring multiple relationship paths from the fact table to separate
+    geography tables.
+  primary_key: "GeographyKey — NVARCHAR surrogate key; concatenation of USNId + '-' + GeographyType"
+  foreign_keys: "USNId (joined from Fact_Commercial_TC_Decisions on USNId)"
+  related_tables: Fact_Commercial_TC_Decisions
+  source_system: "CRIS; CRISGIS"
+  source_objects: >-
+    CRISGIS.dbo.ViewUSNBldgPoint; CRISGIS.dbo.NYCONGRESS; CRISGIS.dbo.NYS_ASSEMBLY;
+    CRISGIS.dbo.NYS_SENATE; CRISGIS.dbo.OPRHP_REGIONS; CRIS.dbo.tblUSN;
+    CRIS.dbo.xrfProjectUSN; CRIS.dbo.tblProject; CRIS.dbo.tblTaxCreditCommercial;
+    CRIS.dbo.xrfUSNMCD; CRIS.dbo.lutMCD; CRIS.dbo.lutCounty
+  sql_file: sql/dimensions/dim_geography_tall.sql
+  load_method: Direct SQL query via Power BI Get Data
+  shared_or_domain_specific: Shared
+  status: In Production
+  data_quality_notes: >-
+    REDC region is derived from CountyName via a hardcoded CASE mapping; this mapping must be
+    updated manually if county-to-REDC assignments change. Rows where GeographyName IS NULL are
+    excluded from the output. Scope is restricted to USNs linked to active Commercial Tax Credit
+    projects. Sorting columns: GeographyNumber (INT; district number for legislative types; NULL
+    for named geographies); CombinedGeographyLabel (GeographyType + ' - ' + GeographyName);
+    TypeRank (priority order: Congressional=1000, Assembly=2000, Senate=3000, County=4000,
+    MCD=5000, OPRHP Region=6000, REDC=7000); InTypeSortOrder (district number when numeric;
+    else alphabetical rank within type); TypeGroupedSortOrder ((TypeRank x 10000) +
+    InTypeSortOrder). Configure Power BI Sort by Column: GeographyName → InTypeSortOrder;
+    CombinedGeographyLabel → TypeGroupedSortOrder.
+  used_in_reports: "Yes"
+  contains_sensitive_data: "No"
+  row_count_estimate: 55,000 - 65,000 (7 rows per USN for ~8k-9k USNs)
+  performance_notes: >-
+    The most computationally expensive query in the model. Performs spatial intersect operations
+    against four polygon layers (NYCONGRESS, NYS_ASSEMBLY, NYS_SENATE, OPRHP_REGIONS).
+    Pre-filters to ~12k Tax Credit USNs before spatial work; uses CROSS APPLY unpivot (single
+    CTE scan); OPTION (MAXDOP 2) caps parallelism. ETL materialization is a candidate improvement
+    as additional program areas are onboarded.
+    FEATURE ADD: Materialize as a physical table to improve performance and enable indexing.
+    FEATURE ADD: Impliment triggers to update the table incrementally as new projects/USNs are added or existing ones are updated.
+    FEATURE ADD: Add Dim_GeographyWide table with one row per USN and geography attributes in wide format to support simpler 
+    joins and potentially better performance for common queries that filter by a single geography type.
+    FEATURE ADD: Add view to transorm Dim_GeographyWide into tall format on the fly for users who prefer that structure.
+
+- table_name: Fact_HomeownerTaxCredit
+  table_type: Fact
+  subject_area: Homeowner Tax Credit
+  grain: One row per TaxCreditHomeownerId + PartNumber
+  business_purpose: >-
+    Provides one row per Homeowner Tax Credit application + phase (Part 1, 2, or 3). Combines
+    the earliest decision per part with phase-specific financial metrics (qualifying rehab
+    expenses, state fee paid), dimension keys for geography and date linking, and IsLatestPhase
+    and HasMetrics flags. Mirrors the structure of Fact_Commercial_TC_Decisions for the
+    homeowner program.
+  primary_key: "(TaxCreditHomeownerId, PartNumber) — composite logical key; no surrogate key assigned"
+  foreign_keys: >-
+    DecisionDateKey → Dim_Date.DateKey;
+    ProjectId → Dim_HomeownerProjectAttributes.ProjectId;
+    USNId → Dim_GeographyTall.USNId (many-to-many)
+  related_tables: "Dim_HomeownerProjectAttributes; Dim_Date; Dim_GeographyTall"
+  source_system: "CRIS; CRISGIS"
+  source_objects: >-
+    CRIS.dbo.tblTaxCreditHomeowner; CRIS.dbo.tblProject; CRIS.dbo.tblTaxCreditHomeownerDecision;
+    CRIS.dbo.lutTaxCreditDecision; CRIS.dbo.xrfProjectUSN; CRIS.dbo.tblUSN;
+    CRISGIS.dbo.ViewUSNBldgPoint
+  sql_file: sql/facts/fact_homeowner_tax_credit.sql
+  load_method: Direct SQL query via Power BI Get Data
+  shared_or_domain_specific: Domain Specific
+  status: Draft
+  data_quality_notes: >-
+    Part 1 rows have NULLs for all financial columns (QualifyingRehabExpenses and StateFeePaid).
+    Only the earliest decision per part is retained. Only active applications with at least one
+    decision are included. QualifyingRehabExpenses maps to TotalEstimatedProjectCost for Part 2
+    and PartThreeTotalFinalProjectCost for Part 3 — note this differs from the Commercial
+    program's QRE field semantics.
+  used_in_reports: "Yes"
+  contains_sensitive_data: "No"
+  row_count_estimate: 16,000 - 20,000 (higher volume than commercial program; homeowner applications are more common)
+  performance_notes: >-
+    Multi-CTE query with correlated subquery for the IsLatestPhase flag. 
+    Performance is not an issue with this query at current row counts but should be 
+    monitored as the homeowner program scales up. No ETL required at this time.
+
+- table_name: Dim_HomeownerProjectAttributes
+  table_type: Dimension
+  subject_area: Homeowner Tax Credit
+  grain: One row per ProjectId
+  business_purpose: >-
+    Provides project-level descriptive attributes for homeowner tax credit applications,
+    including project identity (ProjectId, TaxCreditHomeownerId, ProjectNum, ProjectName),
+    a general comment field, and two program eligibility flags: ExemptFromProgramFees
+    (household income under $60K) and IncomeProducingComponent (multi-family property).
+    Supports project-level slicing and filtering in reports.
+  primary_key: "ProjectId — logical primary key; no surrogate key assigned"
+  foreign_keys: "TaxCreditHomeownerId (joined from Fact_HomeownerTaxCredit on TaxCreditHomeownerId)"
+  related_tables: Fact_HomeownerTaxCredit
+  source_system: CRIS
+  source_objects: "CRIS.dbo.tblProject; CRIS.dbo.tblTaxCreditHomeowner"
+  sql_file: sql/dimensions/dim_homeowner_project_attributes.sql
+  load_method: Direct SQL query via Power BI Get Data
+  shared_or_domain_specific: Domain Specific
+  status: Draft
+  data_quality_notes: >-
+    Filtered to projects with a matching TaxCreditHomeownerId via INNER JOIN to
+    tblTaxCreditHomeowner. ProjectId is the logical primary key assumed unique via tblProject;
+    no surrogate key assigned. ExemptFromProgramFees and IncomeProducingComponent are BIT flags
+    sourced directly from tblTaxCreditHomeowner (IsHouseholdIncomeUnderSixtyK and IsHouseMultiFamily
+    respectively); NULL values in the source will surface as NULL in the dimension.
+  used_in_reports: "Yes"
+  contains_sensitive_data: "No"
+  row_count_estimate: 6000 - 8000 (homeowner program is smaller but still significant)
+  performance_notes: Simple two-table inner join. Performance is acceptable at current row counts. No ETL required at this time.

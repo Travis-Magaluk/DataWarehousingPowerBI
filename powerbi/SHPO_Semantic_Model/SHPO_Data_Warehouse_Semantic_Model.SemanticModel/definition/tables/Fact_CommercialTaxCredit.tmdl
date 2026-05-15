@@ -1,0 +1,184 @@
+table Fact_CommercialTaxCredit
+	lineageTag: 157f5d90-c011-460e-aac6-31121d0d2fc7
+
+	column ProjectId
+		dataType: int64
+		formatString: 0
+		lineageTag: 6d5f66fe-a20d-4955-a9b7-311173deddaf
+		summarizeBy: none
+		sourceColumn: ProjectId
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProjectNum
+		dataType: string
+		lineageTag: 08eaacf0-1d59-4edb-a41d-5111c1b558bd
+		summarizeBy: none
+		sourceColumn: ProjectNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaxCreditCommercialId
+		dataType: int64
+		formatString: 0
+		lineageTag: 57adfd13-8625-4b6b-8aff-feeea86fd8ae
+		summarizeBy: count
+		sourceColumn: TaxCreditCommercialId
+
+		annotation SummarizationSetBy = Automatic
+
+	column USNId
+		dataType: int64
+		formatString: 0
+		lineageTag: 72586237-2926-458d-8602-c585a62e7309
+		summarizeBy: none
+		sourceColumn: USNId
+
+		annotation SummarizationSetBy = Automatic
+
+	column PartNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: f94cb4f7-2c36-4a9e-93ee-ff41dff6a1f9
+		summarizeBy: sum
+		sourceColumn: PartNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhaseName
+		dataType: string
+		lineageTag: 30b7f9e0-8221-44d4-bdaf-6512cd8f513b
+		summarizeBy: none
+		sourceColumn: PhaseName
+
+		annotation SummarizationSetBy = Automatic
+
+	column PartDecision
+		dataType: string
+		lineageTag: c20761a1-b654-4075-8cc0-5c97ef3aca74
+		summarizeBy: none
+		sourceColumn: PartDecision
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaxCreditDecisionId
+		dataType: int64
+		formatString: 0
+		lineageTag: 59f604de-da80-45d2-92cb-c285367579d3
+		summarizeBy: count
+		sourceColumn: TaxCreditDecisionId
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecisionDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 823d7edf-9ca5-4eb2-b3a1-0f4e7f938ee6
+		summarizeBy: none
+		sourceColumn: DecisionDate
+
+		variation Variation
+			isDefault
+			relationship: 7db0bf87-6c4c-4840-9f49-d81482db0119
+			defaultHierarchy: LocalDateTable_04e6afe0-e15c-48c5-ba59-7ac01d0d299f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DecisionDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 339140ef-6d9b-43c4-b802-363de26be02e
+		summarizeBy: none
+		sourceColumn: DecisionDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column QualifyingRehabExpenses
+		dataType: double
+		lineageTag: 7bc90aca-fe51-4342-8f67-5a4f340fb8b2
+		summarizeBy: sum
+		sourceColumn: QualifyingRehabExpenses
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TotalProjectCosts
+		dataType: double
+		lineageTag: 4beffcdb-b1b5-44a5-ba91-f22ce7cd96d1
+		summarizeBy: sum
+		sourceColumn: TotalProjectCosts
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HousingUnitsBefore
+		dataType: int64
+		formatString: 0
+		lineageTag: 368bba91-1bc9-4c7b-815a-e64f0e198333
+		summarizeBy: sum
+		sourceColumn: HousingUnitsBefore
+
+		annotation SummarizationSetBy = Automatic
+
+	column HousingUnitsAfter
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b96f695-e4de-4d36-8901-7ffad9663ff1
+		summarizeBy: sum
+		sourceColumn: HousingUnitsAfter
+
+		annotation SummarizationSetBy = Automatic
+
+	column LowModHousingUnitsBefore
+		dataType: int64
+		formatString: 0
+		lineageTag: 79a611b6-ae82-4105-a187-0dcc3ae92a95
+		summarizeBy: sum
+		sourceColumn: LowModHousingUnitsBefore
+
+		annotation SummarizationSetBy = Automatic
+
+	column LowModHousingUnitsAfter
+		dataType: int64
+		formatString: 0
+		lineageTag: 90dd0da5-b28b-492d-ab48-a10b734473e8
+		summarizeBy: sum
+		sourceColumn: LowModHousingUnitsAfter
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsLatestPhase
+		dataType: int64
+		formatString: 0
+		lineageTag: abc83452-b2ab-475c-97bf-68472d1584e7
+		summarizeBy: sum
+		sourceColumn: IsLatestPhase
+
+		annotation SummarizationSetBy = Automatic
+
+	column HasMetrics
+		dataType: int64
+		formatString: 0
+		lineageTag: e68f8a70-7504-45ff-8d1c-f49f8c9c1a62
+		summarizeBy: sum
+		sourceColumn: HasMetrics
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_CommercialTaxCredit = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("<SQL_SERVER>\<INSTANCE>", "CRIS", [Query="WITH EarliestDecisions AS (#(lf)    SELECT#(lf)        tccd.TaxCreditCommercialId,#(lf)        ltcd.TaxCreditPart AS PartNumber,#(lf)        CASE#(lf)            WHEN ltcd.TaxCreditPart = 1 AND tccd.TaxCreditDecisionId IN (1,2,4,6,7,8,32) THEN 'Approve'#(lf)            WHEN ltcd.TaxCreditPart = 1 AND tccd.TaxCreditDecisionId IN (3,5,33) THEN 'Deny'#(lf)            WHEN ltcd.TaxCreditPart = 2 AND tccd.TaxCreditDecisionId = 9 THEN 'Approve'#(lf)            WHEN ltcd.TaxCreditPart = 2 AND tccd.TaxCreditDecisionId = 10 THEN 'CA'#(lf)            WHEN ltcd.TaxCreditPart = 2 AND tccd.TaxCreditDecisionId = 11 THEN 'Deny'#(lf)            WHEN ltcd.TaxCreditPart = 3 AND tccd.TaxCreditDecisionId IN (12,13) THEN 'Approve'#(lf)            WHEN ltcd.TaxCreditPart = 3 AND tccd.TaxCreditDecisionId = 14 THEN 'Deny'#(lf)            ELSE 'Other'#(lf)        END AS PartDecision,#(lf)        tccd.TaxCreditCommercialDecisionId,#(lf)        tccd.TaxCreditDecisionId,#(lf)        tccd.DateDecision,#(lf)        ROW_NUMBER() OVER (#(lf)            PARTITION BY tccd.TaxCreditCommercialId, ltcd.TaxCreditPart#(lf)            ORDER BY tccd.DateDecision ASC#(lf)        ) AS rn#(lf)    FROM dbo.tblTaxCreditCommercialDecision tccd#(lf)    INNER JOIN dbo.lutTaxCreditDecision ltcd#(lf)        ON tccd.TaxCreditDecisionId = ltcd.TaxCreditDecisionId#(lf)    WHERE tccd.Active = 1#(lf)),#(lf)FilteredEarliest AS (#(lf)    SELECT *#(lf)    FROM EarliestDecisions#(lf)    WHERE rn = 1#(lf)),#(lf)USNSelection AS (#(lf)    SELECT#(lf)        xpu.ProjectId,#(lf)        MIN(gu.USNId) AS USNId#(lf)    FROM dbo.xrfProjectUSN xpu#(lf)    INNER JOIN dbo.tblUSN tu ON xpu.USNId = tu.USNId#(lf)    INNER JOIN CRISGIS.dbo.ViewUSNBldgPoint gu ON tu.USNNum = gu.USNNum#(lf)    GROUP BY xpu.ProjectId#(lf))#(lf)SELECT#(lf)    p.ProjectId,#(lf)#(tab)p.ProjectNum,#(lf)    c.TaxCreditCommercialId,#(lf)#(tab)u.USNId,#(lf)    fe.PartNumber,#(lf)    CASE fe.PartNumber#(lf)        WHEN 1 THEN 'Part 1'#(lf)        WHEN 2 THEN 'Part 2'#(lf)        WHEN 3 THEN 'Part 3'#(lf)    END AS PhaseName,#(lf)    fe.PartDecision,#(lf)    fe.TaxCreditDecisionId,#(lf)    fe.DateDecision AS DecisionDate,#(lf)    CONVERT(INT, FORMAT(fe.DateDecision, 'yyyyMMdd')) AS DecisionDateKey,#(lf)#(lf)    CASE WHEN fe.PartNumber = 2 THEN c.PartTwoEstimatedRehabCost#(lf)         WHEN fe.PartNumber = 3 THEN c.PartThreeEstimatedRehabCost#(lf)         ELSE NULL END AS QualifyingRehabExpenses,#(lf)#(lf)    CASE WHEN fe.PartNumber = 2 THEN c.PartTwoEstimatedRehabCost#(lf)         WHEN fe.PartNumber = 3 THEN c.PartThreeTotalEstimatedProjectCost#(lf)         ELSE NULL END AS TotalProjectCosts,#(lf)#(lf)    CASE WHEN fe.PartNumber = 2 THEN c.PartTwoNumHousingUnitsRehabBefore#(lf)         WHEN fe.PartNumber = 3 THEN c.PartThreeNumHousingUnitsRehabBefore#(lf)         ELSE NULL END AS HousingUnitsBefore,#(lf)#(lf)    CASE WHEN fe.PartNumber = 2 THEN c.PartTwoNumHousingUnitsRehabAfter#(lf)         WHEN fe.PartNumber = 3 THEN c.PartThreeNumHousingUnitsRehabAfter#(lf)         ELSE NULL END AS HousingUnitsAfter,#(lf)#(lf)    CASE WHEN fe.PartNumber = 2 THEN c.PartTwoNumLowModIncomeHousingUnitsRehabBefore#(lf)         WHEN fe.PartNumber = 3 THEN c.PartThreeNumLowModIncomeHousingUnitsRehabBefore#(lf)         ELSE NULL END AS LowModHousingUnitsBefore,#(lf)#(lf)    CASE WHEN fe.PartNumber = 2 THEN c.PartTwoNumLowModIncomeHousingUnitsRehabAfter#(lf)         WHEN fe.PartNumber = 3 THEN c.PartThreeNumLowModIncomeHousingUnitsRehabAfter#(lf)         ELSE NULL END AS LowModHousingUnitsAfter,#(lf)#(lf)    CASE#(lf)        WHEN fe.PartNumber = (#(lf)            SELECT MAX(fe2.PartNumber)#(lf)            FROM FilteredEarliest fe2#(lf)            WHERE fe2.TaxCreditCommercialId = fe.TaxCreditCommercialId#(lf)        )#(lf)        THEN 1 ELSE 0#(lf)    END AS IsLatestPhase,#(lf)#(lf)#(tab)CASE WHEN fe.PartNumber IN (2,3) THEN 1 ELSE 0 END AS HasMetrics#(lf)#(lf)FROM dbo.tblTaxCreditCommercial c#(lf)INNER JOIN dbo.tblProject p#(lf)    ON c.TaxCreditCommercialId = p.TaxCreditCommercialId #(lf)#(tab)AND p.Active = 1#(lf)LEFT JOIN FilteredEarliest fe#(lf)    ON c.TaxCreditCommercialId = fe.TaxCreditCommercialId #(lf)LEFT JOIN USNSelection u#(lf)    ON p.ProjectId = u.ProjectId#(lf)WHERE fe.PartNumber IS NOT NULL#(lf)AND c.Active = 1#(lf)Order BY DecisionDate;"]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"DecisionDate", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

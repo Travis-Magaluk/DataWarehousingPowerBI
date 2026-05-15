@@ -1,0 +1,167 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "measures_table.total_project_costs_latest_phase_5year_rule_2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Total Project Costs (Latest Phase; 5-year rule)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "measures_table.current_projects_latest_5year_rule": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Current Projects (Latest; 5-year rule)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "measures_table.qre_latest_phase_5year_rule": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "QRE (Latest Phase; 5-year rule)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "measures_table.housing_created": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Housing Created"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "measures_table.housing_rehabed": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Housing Rehabed"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "measures_table.housing_low_mod_created": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Housing Low/Mod Created"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "measures_table.housing_low_mod_rehabed": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Housing Low/Mod Rehabed"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "dim_date.nysfiscalyear": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Dim_Date",
+			          "ConceptualProperty": "NYSFiscalYear"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "measures_table.qre_latest_phase_5year_rule_homeowner": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "QRE (Latest Phase; Homeowner)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Qualifying Rehab Expenses": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "measures_table.current_projects_latest_5year_rule_homeowner": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Current Projects (Latest; Homeowner)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Completed and Current Projects": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_date.federalfiscalyear": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Dim_Date",
+			          "ConceptualProperty": "FederalFiscalYear"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "FederalFiscalYear": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "measures_table.current_part_2_projects_homeowner": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Measures Table",
+			          "ConceptualProperty": "Current Part 2 Projects (Homeowner)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Part 2 Projects": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

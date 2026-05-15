@@ -1,0 +1,63 @@
+table Dim_HomeownerProjectAttributes
+	lineageTag: 035e8c4e-7bc6-4a87-bdc9-6655ea980893
+	sourceLineageTag: 88566321-5360-461b-9698-5e32ab285a78
+
+	column ProjectId
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		lineageTag: 15695085-f1a9-4cc0-9776-aefc7d3bb711
+		sourceLineageTag: 53a04043-5eef-4539-b268-19b86c9b7074
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ProjectId
+
+		annotation SummarizationSetBy = User
+
+	column TaxCreditHomeownerId
+		dataType: int64
+		formatString: 0
+		lineageTag: ebfde037-0257-4cd3-b06d-5a5cf0b385b2
+		sourceLineageTag: 2027b69f-e3e5-4c94-af11-9576a67d9d7e
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: TaxCreditHomeownerId
+
+		annotation SummarizationSetBy = User
+
+	column ProjectNum
+		dataType: string
+		lineageTag: 9204c325-3aee-46b4-bf55-e33e88cd8cc5
+		sourceLineageTag: 70ed51ee-b7f2-4499-8d11-e488a6bee659
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ProjectNum
+
+		annotation SummarizationSetBy = User
+
+	column ProjectName
+		dataType: string
+		lineageTag: d2041471-949f-4206-99cd-17cb286e34e6
+		sourceLineageTag: df0470e6-a225-4b1d-8ff1-4168ee96c7ec
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ProjectName
+
+		annotation SummarizationSetBy = User
+
+	column Comment
+		dataType: string
+		lineageTag: 47914e9e-6011-4bed-a433-c27fb2dd09ee
+		sourceLineageTag: 83666534-d05e-4b6d-9159-b18f770e92f3
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_HomeownerProjectAttributes = entity
+		mode: directQuery
+		source
+			entityName: Dim_HomeownerProjectAttributes
+			expressionSource: 'DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model'
+

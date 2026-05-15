@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "f0c1202ab64d2090300b",
+  "position": {
+    "x": 251.60809885224211,
+    "y": 117.25570684445512,
+    "z": 0,
+    "height": 300,
+    "width": 300
+  },
+  "visual": {
+    "visualType": "card",
+    "autoSelectVisualType": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_HomeownerTaxCredit"
+                    }
+                  },
+                  "Property": "measure_2"
+                }
+              },
+              "queryRef": "Fact_HomeownerTaxCredit.measure_2",
+              "nativeQueryRef": "measure_2"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "ba5d900884c06bc49c6b",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Fact_HomeownerTaxCredit"
+              }
+            },
+            "Property": "measure_2"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

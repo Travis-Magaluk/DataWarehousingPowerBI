@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 176.49143283514172
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1559.0170959677582,
+            "y": 340.37603979382897
+          },
+          "nodeIndex": "Metric Selection",
+          "nodeLineageTag": "0c4e0e93-17a3-4ab5-9c15-bbc11a4eb985",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1843.0170959677582,
+            "y": 340.37603979382897
+          },
+          "nodeIndex": "Date Grain Selection",
+          "nodeLineageTag": "28ef758e-fe6a-4d9f-ba79-8a1e728aa79d",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 219.71412667364314,
+            "y": 866.24556123700359
+          },
+          "nodeIndex": "Fact_CommercialTaxCredit",
+          "nodeLineageTag": "b90e7606-b80f-4154-9818-341cd484cc2b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 881.854080224572,
+            "y": 293.3213327199885
+          },
+          "nodeIndex": "Dim_GeographyTall",
+          "nodeLineageTag": "93889392-40fd-46e8-b1fc-bcad1491c3a3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 312.39335434562162
+          },
+          "nodeIndex": "Dim_CommercialProjectAttributes",
+          "nodeLineageTag": "3ecaf604-84e6-4ab2-aa5d-20b85d6f5696",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1202.0179373693834,
+            "y": 547.864775452297
+          },
+          "nodeIndex": "Measures Table",
+          "nodeLineageTag": "4c6b7f99-06d3-41c4-9fc4-dd2c29b8acf6",
+          "size": {
+            "height": 751.27044676839046,
+            "width": 328.27655573155789
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 602.22490113093863,
+            "y": 290.86490218492463
+          },
+          "nodeIndex": "Dim_Date",
+          "nodeLineageTag": "0c54c309-0b05-47c6-8eb5-2936358eb6e1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 286.68404654377377,
+            "y": 298.15504121642874
+          },
+          "nodeIndex": "Dim_HomeownerProjectAttributes",
+          "nodeLineageTag": "035e8c4e-7bc6-4a87-bdc9-6655ea980893",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 670.11372837257784,
+            "y": 1130.5836028638105
+          },
+          "nodeIndex": "Fact_HomeownerTaxCredit",
+          "nodeLineageTag": "3d537135-b04a-4e4a-9730-df2faeda935a",
+          "size": {
+            "height": 302.51404148617485,
+            "width": 234
+          },
+          "zIndex": 9
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 79.553182037700068,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

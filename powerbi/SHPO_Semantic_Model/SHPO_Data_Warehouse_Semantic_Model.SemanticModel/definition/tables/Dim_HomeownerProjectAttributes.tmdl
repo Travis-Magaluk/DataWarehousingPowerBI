@@ -1,0 +1,115 @@
+table Dim_HomeownerProjectAttributes
+	lineageTag: 88566321-5360-461b-9698-5e32ab285a78
+
+	column ProjectId
+		dataType: int64
+		formatString: 0
+		lineageTag: 53a04043-5eef-4539-b268-19b86c9b7074
+		summarizeBy: none
+		sourceColumn: ProjectId
+
+		annotation SummarizationSetBy = Automatic
+
+	column TaxCreditHomeownerId
+		dataType: int64
+		formatString: 0
+		lineageTag: 2027b69f-e3e5-4c94-af11-9576a67d9d7e
+		summarizeBy: none
+		sourceColumn: TaxCreditHomeownerId
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProjectNum
+		dataType: string
+		lineageTag: 70ed51ee-b7f2-4499-8d11-e488a6bee659
+		summarizeBy: none
+		sourceColumn: ProjectNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProjectName
+		dataType: string
+		lineageTag: df0470e6-a225-4b1d-8ff1-4168ee96c7ec
+		summarizeBy: none
+		sourceColumn: ProjectName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Comment
+		dataType: string
+		lineageTag: 83666534-d05e-4b6d-9159-b18f770e92f3
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExemptFromProgramFees
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bbb9692e-23d5-44b8-8d1c-206db13ce4b0
+		summarizeBy: none
+		sourceColumn: ExemptFromProgramFees
+
+		annotation SummarizationSetBy = Automatic
+
+	column IncomeProducingComponent
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 54f09d7e-7fb9-4f1f-b9ed-a5aeeff38007
+		summarizeBy: none
+		sourceColumn: IncomeProducingComponent
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_HomeownerProjectAttributes = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("<SQL_SERVER>\<INSTANCE>", "CRIS", [Query="
+				/* ===========================================================================
+				   VIEW: DimHomeownerProjectAttributes
+				   PURPOSE:
+				       Provides project-level descriptive information for homeowner
+				       tax credit applications. Includes core project identity fields.
+				
+				   GRAIN:
+				       One row per ProjectId
+				
+				   PRIMARY KEY (logical):
+				       ProjectId
+				
+				   DIMENSION LINKS:
+				       FactHomeownerTaxCreditPhase.TaxCreditHomeownerId → DimHomeownerProjectAttributes.TaxCreditHomeownerId
+				
+				   ---------------------------------------------------------------------------
+				   COLUMN DEFINITIONS
+				   ---------------------------------------------------------------------------
+				   ProjectId                      INT         -- Primary key from tblProject
+				   TaxCreditHomeownerId           INT         -- FK to tblTaxCreditHomeowner
+				   ProjectNum                     NVARCHAR    -- Internal project number (for internal lookups)
+				   ProjectName                    NVARCHAR    -- Name/title of the project
+				   Comment                        NVARCHAR    -- General project comment text
+				   ExemptFromProgramFees          BIT         -- 1 if household income is under $60K (IsHouseholdIncomeUnderSixtyK); used to determine program fee exemption
+				   IncomeProducingComponent       BIT         -- 1 if the property has a multi-family / income-producing component (IsHouseMultiFamily)
+				   ===========================================================================
+				*/
+				
+				SELECT
+				    p.ProjectId,
+				    p.TaxCreditHomeownerId,
+				    p.ProjectNum,
+				    p.ProjectName,
+				    p.Comment,
+				    ttch.IsHouseholdIncomeUnderSixtyK as ExemptFromProgramFees,
+				    ttch.IsHouseMultiFamily as IncomeProducingComponent
+				FROM dbo.tblProject p
+				INNER JOIN tblTaxCreditHomeowner ttch
+				    ON p.TaxCreditHomeownerId = ttch.TaxCreditHomeownerId;
+				", CreateNavigationProperties=false])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

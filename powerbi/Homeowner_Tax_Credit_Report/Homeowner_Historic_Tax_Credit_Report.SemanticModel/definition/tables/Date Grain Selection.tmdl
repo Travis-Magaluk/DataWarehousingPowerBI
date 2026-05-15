@@ -1,0 +1,47 @@
+table 'Date Grain Selection'
+	lineageTag: 28ef758e-fe6a-4d9f-ba79-8a1e728aa79d
+
+	column 'Date Grain Selection'
+		lineageTag: 295c30bb-133a-4580-9ae0-b63e584acb01
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Date Grain Selection Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Date Grain Selection Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date Grain Selection Fields'
+		lineageTag: a4c12f4c-2f87-4c52-ab36-588e822296a3
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Date Grain Selection Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date Grain Selection Order'
+		formatString: 0
+		lineageTag: bcf1588e-40fd-41c9-be41-9d97cebb8281
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Date Grain Selection' = calculated
+		mode: import
+		source =
+				{
+				    ("FederalFiscalYear", NAMEOF('Dim_Date'[FederalFiscalYear]), 0),
+				    ("NYSFiscalYear", NAMEOF('Dim_Date'[NYSFiscalYear]), 1),
+				    ("Year", NAMEOF('Dim_Date'[FullDate].[Year]), 2)
+				}
+
+	annotation PBI_Id = 0cf6ee1db25a40999ebb7f3f68eda7b1
+

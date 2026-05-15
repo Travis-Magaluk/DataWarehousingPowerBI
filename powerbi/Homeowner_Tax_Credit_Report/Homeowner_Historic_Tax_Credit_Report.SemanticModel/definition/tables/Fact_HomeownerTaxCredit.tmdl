@@ -1,0 +1,182 @@
+table Fact_HomeownerTaxCredit
+	lineageTag: ba22e179-eb5b-4b86-b73f-9a04a4364e21
+	sourceLineageTag: c7bb4d94-895b-4dd5-a9a7-80624b113178
+
+	measure measure_2 = EXTERNALMEASURE("measure_2", INTEGER, "DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model")
+		formatString: 0
+		lineageTag: d25128c8-2199-472e-9bf6-0ec1f95df3bb
+		sourceLineageTag: 924ce33f-de9c-47ae-9600-5d1249500bd8
+		dataCategory: Uncategorized
+
+	measure 'Measure 2' = EXTERNALMEASURE("Measure 2", INTEGER, "DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model")
+		formatString: 0
+		lineageTag: e951d65f-9069-4b7c-ba3c-8b66cfaa613b
+		sourceLineageTag: b5872837-6fde-44d8-a6d5-48f73cb9898a
+		dataCategory: Uncategorized
+
+	measure 'Measure 3' = EXTERNALMEASURE("Measure 3", INTEGER, "DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model")
+		formatString: 0
+		lineageTag: 5489eb93-e7a6-43af-a0b7-591992404d86
+		sourceLineageTag: d26590be-b906-4ffc-b914-ded7c2ad2df7
+		dataCategory: Uncategorized
+
+	column ProjectId
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ee3d64d-fcb3-4774-b0c5-b865f4e4963b
+		sourceLineageTag: 43dfb669-1b9e-45f0-97ae-9f88ba9f8b32
+		dataCategory: Uncategorized
+		summarizeBy: count
+		sourceColumn: ProjectId
+
+		annotation SummarizationSetBy = User
+
+	column ProjectNum
+		dataType: string
+		lineageTag: fa5cd952-877a-41e7-921f-408a48e44217
+		sourceLineageTag: 636dd427-afde-4f2e-94b6-09ad824b5055
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: ProjectNum
+
+		annotation SummarizationSetBy = User
+
+	column TaxCreditHomeownerId
+		dataType: int64
+		formatString: 0
+		lineageTag: ffb3f736-284d-4dbb-a35e-d8f31cd2dcf4
+		sourceLineageTag: 97d905fb-6c8d-48ec-961c-35de4c3af67d
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: TaxCreditHomeownerId
+
+		annotation SummarizationSetBy = User
+
+	column USNId
+		dataType: int64
+		formatString: 0
+		lineageTag: b6b749e6-81bf-4db2-a212-1b46d03c75d0
+		sourceLineageTag: 0c68f206-c67e-4838-a444-39c271f8a268
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: USNId
+
+		annotation SummarizationSetBy = User
+
+	column PartNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: edbd857a-636b-4594-9857-cbc8bee9d6d9
+		sourceLineageTag: 27a7449b-27dc-4fd3-85a7-c740126cdaab
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: PartNumber
+
+		annotation SummarizationSetBy = User
+
+	column PhaseName
+		dataType: string
+		lineageTag: 925136be-9747-4a66-8334-ec5794e4c244
+		sourceLineageTag: 852c3bc6-8141-4c3a-866f-22f2bd4a0fde
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: PhaseName
+
+		annotation SummarizationSetBy = User
+
+	column PartDecision
+		dataType: string
+		lineageTag: ef7bc48c-133e-4f30-9354-d98b7092434b
+		sourceLineageTag: bdf296e1-2600-4571-8adf-ecc3e437f884
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: PartDecision
+
+		annotation SummarizationSetBy = User
+
+	column TaxCreditDecisionId
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d3006b3-f789-4725-8cdb-3390eced655b
+		sourceLineageTag: f8704a44-fac2-4c8a-9b90-a92cf1dcd4be
+		dataCategory: Uncategorized
+		summarizeBy: count
+		sourceColumn: TaxCreditDecisionId
+
+		annotation SummarizationSetBy = User
+
+	column DecisionDate
+		dataType: dateTime
+		formatString: General Number
+		lineageTag: d0d528b9-16f3-401e-a57d-28126d77b46d
+		sourceLineageTag: 013d1bb0-b9de-4deb-b125-55e98c7ca87f
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: DecisionDate
+
+		variation Variation
+			isDefault
+			relationship: 0d168811-93e1-4fb2-9aa8-eb226fafdc35
+			defaultHierarchy: LocalDateTable_58cb279c-b66b-463b-ac69-442f02039e3c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = User
+
+	column DecisionDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e71b47a-f89c-48c1-b2e0-bd5ce31bf56a
+		sourceLineageTag: 39667933-aa6b-4ba2-81da-1f93528a7b4a
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: DecisionDateKey
+
+		annotation SummarizationSetBy = User
+
+	column QualifyingRehabExpenses
+		dataType: double
+		lineageTag: 82c29abb-c56f-4e1c-9dd3-d690171f427a
+		sourceLineageTag: e4025888-8ccf-40ae-b75a-51eb3ed8724e
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: QualifyingRehabExpenses
+
+		annotation SummarizationSetBy = User
+
+	column StateFeePaid
+		dataType: double
+		lineageTag: 25c27593-d966-40ce-923c-568419c1803b
+		sourceLineageTag: 2ec1ddc9-5646-430d-b30d-4ab804bee2f7
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: StateFeePaid
+
+		annotation SummarizationSetBy = User
+
+	column IsLatestPhase
+		dataType: int64
+		formatString: 0
+		lineageTag: bc69e75d-037d-44df-bcbf-13ebbb620f95
+		sourceLineageTag: 72c17148-1a3b-43c4-97f2-cc801dd1cc2c
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: IsLatestPhase
+
+		annotation SummarizationSetBy = User
+
+	column HasMetrics
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c19cfd9-a3e5-492a-b7d4-78b28be95c2e
+		sourceLineageTag: 7079860f-3292-4134-b398-3180a43dd49e
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: HasMetrics
+
+		annotation SummarizationSetBy = User
+
+	partition Fact_HomeownerTaxCredit = entity
+		mode: directQuery
+		source
+			entityName: Fact_HomeownerTaxCredit
+			expressionSource: 'DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model'
+

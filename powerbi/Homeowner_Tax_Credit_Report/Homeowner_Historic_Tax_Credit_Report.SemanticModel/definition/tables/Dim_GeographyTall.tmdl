@@ -1,0 +1,128 @@
+table Dim_GeographyTall
+	lineageTag: 93889392-40fd-46e8-b1fc-bcad1491c3a3
+	sourceLineageTag: 01ca975f-aee5-46a4-ac76-4a3e6a8eaa36
+
+	measure 'Total Geography Features' = EXTERNALMEASURE("Total Geography Features", INTEGER, "DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model")
+		formatString: 0
+		lineageTag: 805972f6-e1f6-45f8-9e18-7fe6df7988c8
+		sourceLineageTag: d4667267-69a6-489a-8aeb-82b6de199a87
+		dataCategory: Uncategorized
+
+	measure Measure = EXTERNALMEASURE("Measure", INTEGER, "DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model")
+		formatString: 0
+		lineageTag: c78901c3-bcb7-431f-bd9b-71a976e72427
+		sourceLineageTag: cace5891-00ad-49aa-b08a-d71af36ef64d
+		dataCategory: Uncategorized
+
+	column GeographyKey
+		dataType: string
+		lineageTag: dea233d5-653a-4d1e-90fd-27203582169e
+		sourceLineageTag: 9f4443e4-767b-40c9-85aa-d8590ebddaf1
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: GeographyKey
+
+		annotation SummarizationSetBy = User
+
+	column USNId
+		dataType: int64
+		formatString: 0
+		lineageTag: ea9f4cf8-5db2-47f5-a051-9bb8d006430e
+		sourceLineageTag: 29a46db1-7c38-45da-a60a-c6c8058da999
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: USNId
+
+		annotation SummarizationSetBy = User
+
+	column USNNum
+		dataType: string
+		lineageTag: d5f8f521-a257-483d-9afb-96fad7743b45
+		sourceLineageTag: 28dc09bc-ea93-490a-bb20-11e374156d26
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: USNNum
+
+		annotation SummarizationSetBy = User
+
+	column GeographyType
+		dataType: string
+		lineageTag: 6979d9c9-70d8-4b2d-beb4-01db97e750be
+		sourceLineageTag: 209378cc-39c4-412a-82d3-3171c5ded1ab
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: GeographyType
+
+		annotation SummarizationSetBy = User
+
+	column GeographyName
+		dataType: string
+		lineageTag: a81612dc-a1b7-4b08-8a21-45ee441a5b1a
+		sourceLineageTag: d3094601-8995-4114-9fcb-a7afc3b71a0a
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: GeographyName
+
+		annotation SummarizationSetBy = User
+
+	column GeographyNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 8512ad91-afce-41cc-a4ea-45c00b1f91ed
+		sourceLineageTag: f85bc514-bcb5-4ebe-8b60-9fe0d5e199fd
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: GeographyNumber
+
+		annotation SummarizationSetBy = User
+
+	column CombinedGeographyLabel
+		dataType: string
+		lineageTag: 0e675e8f-497a-41bb-bd8e-47bd18d9499d
+		sourceLineageTag: 2a43fa29-13e0-4b49-95b9-5bb30849a271
+		dataCategory: Uncategorized
+		summarizeBy: none
+		sourceColumn: CombinedGeographyLabel
+		sortByColumn: TypeGroupedSortOrder
+
+		annotation SummarizationSetBy = User
+
+	column TypeRank
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e24a4db-09b3-4c65-b443-290712f4c5ae
+		sourceLineageTag: a6476980-e06a-4daa-887f-74aef1deb30e
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: TypeRank
+
+		annotation SummarizationSetBy = User
+
+	column InTypeSortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 08cd2055-2e45-40f9-8696-94a4c11ec1af
+		sourceLineageTag: f27ec7b5-1989-4db1-a9c6-302ea3ce8600
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: InTypeSortOrder
+
+		annotation SummarizationSetBy = User
+
+	column TypeGroupedSortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 18a21590-0e57-42f5-a345-fd0133a69e40
+		sourceLineageTag: af02eb12-2c28-479b-81a9-33cbf69ee819
+		dataCategory: Uncategorized
+		summarizeBy: sum
+		sourceColumn: TypeGroupedSortOrder
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_GeographyTall = entity
+		mode: directQuery
+		source
+			entityName: Dim_GeographyTall
+			expressionSource: 'DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model'
+

@@ -1,0 +1,120 @@
+table Dim_CommercialProjectAttributes
+	lineageTag: ec5cc9b9-da11-4015-b1d7-6ca2af330203
+
+	/// Primary key of tblProject in CRIS.
+	column ProjectId
+		dataType: int64
+		formatString: 0
+		lineageTag: dc1d046e-d32a-4bd5-b5e3-2a951f37cd75
+		summarizeBy: none
+		sourceColumn: ProjectId
+
+		annotation SummarizationSetBy = Automatic
+
+	/// PK of tblTaxCreditCommercial. USed to link other tables.
+	column TaxCreditCommercialId
+		dataType: int64
+		formatString: 0
+		lineageTag: 2cf0b75f-83c7-45bb-bb07-0523852707b8
+		summarizeBy: none
+		sourceColumn: TaxCreditCommercialId
+
+		annotation SummarizationSetBy = Automatic
+
+	/// National Parks Service ID Number. This is used to validate CRIS data against NPS data.
+	column NPSProjectNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 43909042-62ef-4e29-bc24-406a53191b9c
+		summarizeBy: none
+		sourceColumn: NPSProjectNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	/// PR Number for lookup in CRIS.
+	column ProjectNum
+		dataType: string
+		lineageTag: 453d20cf-e285-458c-818f-0fdcc62f2e6b
+		summarizeBy: none
+		sourceColumn: ProjectNum
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the project.
+	column ProjectName
+		dataType: string
+		lineageTag: 27da1520-a0e2-4197-b05b-0038c657f181
+		summarizeBy: none
+		sourceColumn: ProjectName
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Comment about the project
+	column Comment
+		dataType: string
+		lineageTag: c206a289-9408-4f6b-b917-291686509702
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Square ft. after rehabilitation
+	column FloorAreaRehabSqFtBefore
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d66e506-b813-4c49-aec1-6c1cfe06659b
+		summarizeBy: none
+		sourceColumn: FloorAreaRehabSqFtBefore
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Square ft. after rehabilitation
+	column FloorAreaRehabSqFtAfter
+		dataType: int64
+		formatString: 0
+		lineageTag: 226410e3-2f9e-4370-be7d-73f26cb15ea4
+		summarizeBy: none
+		sourceColumn: FloorAreaRehabSqFtAfter
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Description of uses for the building prior to rehabilitation
+	column UsesBefore
+		dataType: string
+		lineageTag: 371ae14c-acc9-4d5a-a39d-bdd48367a7c5
+		summarizeBy: none
+		sourceColumn: UsesBefore
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Description of uses for the building after rehabilitation
+	column UsesAfter
+		dataType: string
+		lineageTag: 2059fea0-734f-4e96-9b23-0ca41a251587
+		summarizeBy: none
+		sourceColumn: UsesAfter
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Number of phases in the project.
+	column NumPhases
+		dataType: int64
+		formatString: 0
+		lineageTag: ee57725b-2a08-44f8-a452-a7ef2a6c67a0
+		summarizeBy: none
+		sourceColumn: NumPhases
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_CommercialProjectAttributes = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("<SQL_SERVER>\<INSTANCE>", "CRIS", [Query="#(lf)#(lf)SELECT#(lf)    p.ProjectId,#(lf)    p.TaxCreditCommercialId,#(lf)#(tab)c.NPSProjectNumber,#(lf)    p.ProjectNum,#(lf)    p.ProjectName,#(lf)#(tab)p.Comment,#(lf)    c.FloorAreaRehabSqFtBefore,#(lf)    c.FloorAreaRehabSqFtAfter,#(lf)    c.UsesBefore,#(lf)    c.UsesAfter,#(lf)    c.NumPhases#(lf)FROM CRIS.dbo.tblProject p#(lf)INNER JOIN dbo.tblTaxCreditCommercial c#(lf)    ON p.TaxCreditCommercialId = c.TaxCreditCommercialId;"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

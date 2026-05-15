@@ -1,0 +1,181 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "9e3e7f82e444b2dedc30",
+  "position": {
+    "x": 95.257731958762889,
+    "y": 84.742268041237111,
+    "z": 0,
+    "height": 473.1958762886598,
+    "width": 1089.2783505154639,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "FederalFiscalYear"
+                }
+              },
+              "queryRef": "Dim_Date.FederalFiscalYear",
+              "nativeQueryRef": "FederalFiscalYear",
+              "active": true,
+              "displayName": "FederalFiscalYear"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_HomeownerTaxCredit"
+                    }
+                  },
+                  "Property": "PhaseName"
+                }
+              },
+              "queryRef": "Fact_HomeownerTaxCredit.PhaseName",
+              "nativeQueryRef": "PhaseName",
+              "active": false
+            }
+          ],
+          "fieldParameters": [
+            {
+              "parameterExpr": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date Grain Selection"
+                    }
+                  },
+                  "Property": "Date Grain Selection"
+                }
+              },
+              "index": 0,
+              "length": 1
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Current Part 1 Projects (Homeowner)"
+                }
+              },
+              "queryRef": "Measures Table.Current Part 1 Projects (Homeowner)",
+              "nativeQueryRef": "Current Part 1 Projects (Homeowner)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Current Part 2 Projects (Homeowner)"
+                }
+              },
+              "queryRef": "Measures Table.Current Part 2 Projects (Homeowner)",
+              "nativeQueryRef": "Current Part 2 Projects (Homeowner)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Current Part 3 Projects (Homeowner)"
+                }
+              },
+              "queryRef": "Measures Table.Current Part 3 Projects (Homeowner)",
+              "nativeQueryRef": "Current Part 3 Projects (Homeowner)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Part 2 In Progress QRE (Homeowner)"
+                }
+              },
+              "queryRef": "Measures Table.Part 2 In Progress QRE (Homeowner)",
+              "nativeQueryRef": "Part 2 In Progress QRE (Homeowner)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Part 3 Completed QRE (Homeowner)"
+                }
+              },
+              "queryRef": "Measures Table.Part 3 Completed QRE (Homeowner)",
+              "nativeQueryRef": "Part 3 Completed QRE (Homeowner)"
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "Dim_Date.FederalFiscalYear"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "FederalFiscalYear"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Fact_HomeownerTaxCredit.PhaseName"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "drillFilterOtherVisuals": true
+  }
+}

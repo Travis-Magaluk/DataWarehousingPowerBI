@@ -1,0 +1,11 @@
+expression 'DirectQuery to AS - SHPO_Data_Warehouse_Semantic_Model' =
+		let
+		    Source = AnalysisServices.Database("powerbi://api.powerbigov.us/v1.0/myorg/Parks.365.CommercialTaxCreditReporting", "SHPO_Data_Warehouse_Semantic_Model"),
+		    Cubes = Table.Combine(Source[Data]),
+		    Cube = Cubes{[Id="Model", Kind="Cube"]}[Data]
+		in
+		    Cube
+	lineageTag: 633f9882-f58f-4e1a-a242-0a976df5f6f0
+
+	annotation PBI_IncludeFutureArtifacts = True
+

@@ -1,0 +1,224 @@
+table Dim_Date
+	lineageTag: acbecbdf-be07-472c-bfa6-018abc36a526
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 51f2b90b-67ee-4fa4-ad1c-5c4db3b403e1
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FullDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: eb5718b9-7f30-411e-aaa6-c8348b040449
+		summarizeBy: none
+		sourceColumn: FullDate
+
+		variation Variation
+			isDefault
+			relationship: 51da3020-dc58-4f76-9ee6-3255a3799008
+			defaultHierarchy: LocalDateTable_7b8922ba-eddc-4313-9324-830c12c88dc2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 70545f32-2585-4727-ae66-0199892ce982
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: b360800b-530a-45ad-a2d4-77a4bc105e14
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: 8b3f675a-3247-4bc5-9efc-19e3f1f579dc
+		summarizeBy: none
+		sourceColumn: MonthName
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthShortName
+		dataType: string
+		lineageTag: ef0b6535-9b97-44c7-b991-34d459a6c827
+		summarizeBy: none
+		sourceColumn: MonthShortName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e9c0327-4ebc-40f0-beee-5f1b93e50389
+		summarizeBy: sum
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b508143-1011-4394-af4e-d77b3f5726f1
+		summarizeBy: sum
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeek
+		dataType: string
+		lineageTag: 6f60eee8-7d15-4640-b9d1-c9ebf916f0a0
+		summarizeBy: none
+		sourceColumn: DayOfWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeekNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: c4b3b7ad-4671-4cbe-b8d5-4819e24d7009
+		summarizeBy: sum
+		sourceColumn: DayOfWeekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekOfYear
+		dataType: int64
+		formatString: 0
+		lineageTag: a9685246-05a4-44d9-aa3e-ead168511143
+		summarizeBy: sum
+		sourceColumn: WeekOfYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column FederalFiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f0fa34d-27ec-47db-a877-baa4edbf3b52
+		summarizeBy: sum
+		sourceColumn: FederalFiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column NYSFiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 04684af2-72ec-48db-8b83-9abac7931ccd
+		summarizeBy: sum
+		sourceColumn: NYSFiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthKey
+		dataType: int64
+		formatString: 0
+		lineageTag: affff9c8-79f1-40d7-8331-cab8cc139ce3
+		summarizeBy: count
+		sourceColumn: YearMonthKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear
+		dataType: string
+		lineageTag: 615b9cd5-13c8-42e7-b863-d90553777add
+		summarizeBy: none
+		sourceColumn: MonthYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 48f51244-476a-4f7c-8c11-3a7f7e66259f
+		summarizeBy: sum
+		sourceColumn: SortOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsCurrentYear
+		dataType: int64
+		formatString: 0
+		lineageTag: e528627f-aa15-4985-9919-be445bded411
+		summarizeBy: sum
+		sourceColumn: IsCurrentYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsLastYear
+		dataType: int64
+		formatString: 0
+		lineageTag: b76404fa-00c5-4d04-b153-7f5fc831adc5
+		summarizeBy: sum
+		sourceColumn: IsLastYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsCurrentMonth
+		dataType: int64
+		formatString: 0
+		lineageTag: 19370531-e303-413a-8230-b8dacc89dae2
+		summarizeBy: sum
+		sourceColumn: IsCurrentMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsCurrentQuarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f19be57-5ab5-4353-a8db-ebf4f20aac44
+		summarizeBy: sum
+		sourceColumn: IsCurrentQuarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsLastMonth
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ae7259b-55b1-4a24-b956-367cc5e5bc43
+		summarizeBy: sum
+		sourceColumn: IsLastMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsLast5Years
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c84f144-c62c-4d37-a6a7-3ead8b2fe9aa
+		summarizeBy: sum
+		sourceColumn: IsLast5Years
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsPastDate = IF ( 'Dim_Date'[FullDate] <= TODAY(), 1, 0)
+		formatString: 0
+		lineageTag: 79951d4e-8d85-463a-95e2-7bd87de61c74
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("<SQL_SERVER>\<INSTANCE>", "CRIS", [Query="WITH Dates AS (#(lf)    SELECT CAST('1995-01-01' AS DATE) AS d#(lf)    UNION ALL#(lf)    SELECT DATEADD(DAY, 1, d)#(lf)    FROM Dates#(lf)    WHERE d < '2028-12-31'#(lf))#(lf)SELECT#(lf)    CONVERT(INT, FORMAT(d, 'yyyyMMdd')) AS DateKey,#(lf)    d AS FullDate,#(lf)#(lf)    -- Calendar breakdown#(lf)    YEAR(d) AS [Year],#(lf)    MONTH(d) AS [Month],#(lf)    DATENAME(MONTH, d) AS MonthName,#(lf)    LEFT(DATENAME(MONTH, d), 3) AS MonthShortName,#(lf)    DATEPART(QUARTER, d) AS [Quarter],#(lf)    DAY(d) AS [Day],#(lf)    DATENAME(WEEKDAY, d) AS DayOfWeek,#(lf)    DATEPART(WEEKDAY, d) AS DayOfWeekNumber,#(lf)    DATEPART(WEEK, d) AS WeekOfYear,#(lf)#(lf)    -- Fiscal years#(lf)    CASE WHEN MONTH(d) >= 10 THEN YEAR(d) + 1 ELSE YEAR(d) END AS FederalFiscalYear,#(lf)    CASE WHEN MONTH(d) >= 4 THEN YEAR(d) + 1 ELSE YEAR(d) END AS NYSFiscalYear,#(lf)#(lf)    -- Month-level metadata#(lf)    CONVERT(INT, FORMAT(d, 'yyyyMM')) AS YearMonthKey,#(lf)    FORMAT(d, 'MMM yyyy') AS MonthYear,#(lf)    CONVERT(INT, FORMAT(d, 'yyyyMM')) AS SortOrder,  -- use to sort MonthYear in Power BI#(lf)#(lf)    -- Relative period flags#(lf)    CASE WHEN YEAR(d) = YEAR(GETDATE()) THEN 1 ELSE 0 END AS IsCurrentYear,#(lf)    CASE WHEN YEAR(d) = YEAR(GETDATE()) - 1 THEN 1 ELSE 0 END AS IsLastYear,#(lf)    CASE WHEN MONTH(d) = MONTH(GETDATE()) AND YEAR(d) = YEAR(GETDATE()) THEN 1 ELSE 0 END AS IsCurrentMonth,#(lf)    CASE WHEN YEAR(d) = YEAR(GETDATE())#(lf)              AND DATEPART(QUARTER, d) = DATEPART(QUARTER, GETDATE())#(lf)         THEN 1 ELSE 0 END AS IsCurrentQuarter,#(lf)    CASE WHEN MONTH(d) = MONTH(DATEADD(MONTH, -1, GETDATE()))#(lf)              AND YEAR(d) = YEAR(DATEADD(MONTH, -1, GETDATE()))#(lf)         THEN 1 ELSE 0 END AS IsLastMonth,#(lf)    CASE WHEN YEAR(d) >= YEAR(GETDATE()) - 5 THEN 1 ELSE 0 END AS IsLast5Years#(lf)#(lf)FROM Dates#(lf)OPTION (MAXRECURSION 0);#(lf)#(lf)"]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"FullDate", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

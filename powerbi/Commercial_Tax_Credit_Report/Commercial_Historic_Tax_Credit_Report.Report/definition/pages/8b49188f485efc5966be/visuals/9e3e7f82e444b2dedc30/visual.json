@@ -1,0 +1,173 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "9e3e7f82e444b2dedc30",
+  "position": {
+    "x": 95.257731958762889,
+    "y": 84.742268041237111,
+    "z": 0,
+    "height": 473.1958762886598,
+    "width": 1089.2783505154639,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "NYSFiscalYear"
+                }
+              },
+              "queryRef": "Dim_Date.NYSFiscalYear",
+              "nativeQueryRef": "NYSFiscalYear",
+              "active": false,
+              "displayName": "NYSFiscalYear"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_CommercialTaxCredit"
+                    }
+                  },
+                  "Property": "PhaseName"
+                }
+              },
+              "queryRef": "Fact_Commercial_TC_Decisions 2.PhaseName",
+              "nativeQueryRef": "PhaseName",
+              "active": true
+            }
+          ],
+          "fieldParameters": [
+            {
+              "parameterExpr": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date Grain Selection"
+                    }
+                  },
+                  "Property": "Date Grain Selection"
+                }
+              },
+              "index": 0,
+              "length": 1
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Current Projects (Latest; 5-year rule)"
+                }
+              },
+              "queryRef": "Measures Table 2.Current Projects (Latest; 5-year rule) 2",
+              "nativeQueryRef": "Current Projects (Latest; 5-year rule) 2"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "QRE (Latest Phase; 5-year rule)"
+                }
+              },
+              "queryRef": "Measures Table 2.QRE (Latest Phase; 5-year rule) 2",
+              "nativeQueryRef": "QRE (Latest Phase; 5-year rule) 2"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Total Project Costs (Latest Phase; 5-year rule)"
+                }
+              },
+              "queryRef": "Measures Table 2.Total Project Costs (Latest Phase; 5-year rule) 2",
+              "nativeQueryRef": "Total Project Costs (Latest Phase; 5-year rule) 2"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Housing Created"
+                }
+              },
+              "queryRef": "Measures Table 2.Housing Created 2",
+              "nativeQueryRef": "Housing Created 2"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Housing Rehabed"
+                }
+              },
+              "queryRef": "Measures Table 2.Housing Rehabed 2",
+              "nativeQueryRef": "Housing Rehabed 2"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Housing Low/Mod Created"
+                }
+              },
+              "queryRef": "Measures Table 2.Housing Low/Mod Created 2",
+              "nativeQueryRef": "Housing Low/Mod Created 2"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Housing Low/Mod Rehabed"
+                }
+              },
+              "queryRef": "Measures Table 2.Housing Low/Mod Rehabed 2",
+              "nativeQueryRef": "Housing Low/Mod Rehabed 2"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

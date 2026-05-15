@@ -1,0 +1,110 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1855.7171234995233,
+            "y": 142.07493827338925
+          },
+          "nodeIndex": "Measures Table",
+          "nodeLineageTag": "2b15945e-34cd-4239-9b80-e63385216f46",
+          "size": {
+            "height": 995.87813620071688,
+            "width": 521.18160095579424
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 477,
+            "y": 622.62991769606811
+          },
+          "nodeIndex": "Fact_CommercialTaxCredit",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 445,
+            "y": 66.6299176960681
+          },
+          "nodeIndex": "Dim_CommercialProjectAttributes",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 824,
+            "y": 98.6299176960681
+          },
+          "nodeIndex": "Dim_Date",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1158.6403327833498,
+            "y": 97.638936848649664
+          },
+          "nodeIndex": "Dim_GeographyTall",
+          "nodeLineageTag": "01ca975f-aee5-46a4-ac76-4a3e6a8eaa36",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1295.4590589833942,
+            "y": 827.50566441052445
+          },
+          "nodeIndex": "Fact_HomeownerTaxCredit",
+          "nodeLineageTag": "c7bb4d94-895b-4dd5-a9a7-80624b113178",
+          "size": {
+            "height": 533.57228195937864,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1491.5259645986873,
+            "y": 72.36826895054844
+          },
+          "nodeIndex": "Dim_HomeownerProjectAttributes",
+          "nodeLineageTag": "88566321-5360-461b-9698-5e32ab285a78",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 7
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 72.782608695652172,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

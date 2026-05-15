@@ -1,0 +1,163 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "2bd70e7243ac378509a7",
+  "position": {
+    "x": 92.72727272727272,
+    "y": 4.545454545454545,
+    "z": 3000,
+    "height": 355.45454545454544,
+    "width": 1180.9090909090908,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_GeographyTall"
+                    }
+                  },
+                  "Property": "CombinedGeographyLabel"
+                }
+              },
+              "queryRef": "DimGeographyTall 2.CombinedGeographyLabel",
+              "nativeQueryRef": "CombinedGeographyLabel1",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_HomeownerTaxCredit"
+                    }
+                  },
+                  "Property": "PhaseName"
+                }
+              },
+              "queryRef": "Fact_HomeownerTaxCredit.PhaseName",
+              "nativeQueryRef": "PhaseName",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Current Projects (Latest; Homeowner)"
+                }
+              },
+              "queryRef": "Measures Table.Current Projects (Latest; 5-year rule; Homeowner)",
+              "nativeQueryRef": "Current Projects (Latest; 5-year rule; Homeowner)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "QRE (Latest Phase; Homeowner)"
+                }
+              },
+              "queryRef": "Measures Table.QRE (Latest Phase; 5-year rule; Homeowner)",
+              "nativeQueryRef": "QRE (Latest Phase; 5-year rule; Homeowner)"
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "DimGeographyTall 2.CombinedGeographyLabel"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_GeographyTall"
+                    }
+                  },
+                  "Property": "CombinedGeographyLabel"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Fact_HomeownerTaxCredit.PhaseName"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {
+          "children": [
+            {
+              "identityValues": [
+                {
+                  "Literal": {
+                    "Value": "'Assembly District - 4'"
+                  }
+                }
+              ],
+              "isToggled": true
+            }
+          ]
+        }
+      }
+    ],
+    "objects": {
+      "subTotals": [
+        {
+          "properties": {
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "blankRows": [
+        {
+          "properties": {
+            "showBlankRows": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
